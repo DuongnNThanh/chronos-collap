@@ -27,6 +27,7 @@ public static class Man4Phase1Builder
 
         FixRoomManagerAndNavigation(canvas.transform);
         SetupCenterRoomObjects(canvas.transform);
+        SetupPhotoGlitchPuzzle(canvas.transform);
         SetupCabinetPuzzle(canvas.transform);
         SetupRightRoomPuzzles(canvas.transform);
         SetupLeftRoomDarkroomPuzzle(canvas.transform);
@@ -188,6 +189,143 @@ public static class Man4Phase1Builder
         DoorTransition dt = door.AddComponent<DoorTransition>();
         dt.targetDirection = dir;
         dt.doorOpenSfx = LoadRuntimeAudio("Assets/Audio/man_4/tieng_mo_cua.mp3");
+    }
+
+    // =========================================================================
+    // 1B. PHOTO GLITCH PUZZLE (BỨC ẢNH CON GÁI -> MẢNH KÍNH & CHÌA KHÓA & 1912)
+    // =========================================================================
+    private static void SetupPhotoGlitchPuzzle(Transform canvasTransform)
+    {
+        GameObject khungAnh = GameObject.Find("Khung_Anh_ConGai");
+        if (khungAnh == null) return;
+
+        OpenZoomView ozv = khungAnh.GetComponent<OpenZoomView>() ?? khungAnh.AddComponent<OpenZoomView>();
+        if (khungAnh.GetComponent<Collider2D>() == null)
+        {
+            khungAnh.AddComponent<BoxCollider2D>().size = new Vector2(1.97f, 2.29f);
+        }
+
+        if (ozv.zoomPanel != null) return;
+
+        Transform existing = canvasTransform.Find("PhotoZoom_Panel");
+        if (existing != null)
+        {
+            ozv.zoomPanel = existing.gameObject;
+            return;
+        }
+
+        GameObject panel = CreateFullScreenPanel(canvasTransform, "PhotoZoom_Panel", new Color(0.03f, 0.04f, 0.06f, 0.95f));
+        AudioSource panelAudio = panel.AddComponent<AudioSource>();
+
+        TextMeshProUGUI tmpGuide = CreateText(panel.transform, "Guide_Text", new Vector2(0, 275), new Vector2(850, 50),
+            "Canh lúc có VIỀN XANH HÀO QUANG (5 tuổi) rồi CLICK VÀO ẢNH!", 24, FontStyles.Bold, new Color(1f, 0.95f, 0.4f, 1f));
+
+        Sprite spAge5 = LoadRuntimeSprite("Assets/Sprites/man_4/photo_age5.png");
+        Sprite spAge15 = LoadRuntimeSprite("Assets/Sprites/man_4/photo_age15.png");
+        Sprite spElderly = LoadRuntimeSprite("Assets/Sprites/man_4/photo_elderly.png");
+        Sprite spGlitch = LoadRuntimeSprite("Assets/Sprites/man_4/photo_glitch_noise.png");
+
+        // Khung ảnh chính
+        GameObject photoObj = CreateRect(panel.transform, "Photo_Display", Vector2.zero, new Vector2(400, 460));
+        Image imgPhoto = photoObj.AddComponent<Image>();
+        imgPhoto.sprite = spAge5;
+        imgPhoto.preserveAspect = true;
+        Button btnPhoto = photoObj.AddComponent<Button>();
+        btnPhoto.transition = Selectable.Transition.None;
+
+        // Vòng hào quang timing
+        GameObject ringObj = CreateRect(photoObj.transform, "TimingRing", Vector2.zero, new Vector2(430, 490));
+        Image imgRing = ringObj.AddComponent<Image>();
+        imgRing.color = new Color(0.3f, 0.95f, 1f, 0.35f);
+        imgRing.raycastTarget = false;
+
+        // Vết nứt kính
+        GameObject crackObj = CreateRect(photoObj.transform, "CrackedGlass", Vector2.zero, new Vector2(400, 460));
+        Image imgCrack = crackObj.AddComponent<Image>();
+        imgCrack.sprite = LoadRuntimeSprite("Assets/Sprites/man_4/crack_overlay.png");
+        imgCrack.preserveAspect = true;
+        imgCrack.color = new Color(1f, 1f, 1f, 0.7f);
+        imgCrack.raycastTarget = false;
+
+        // Số 1-9-1-2 phát quang UV
+        GameObject uv1912 = CreateRect(photoObj.transform, "UV_Numbers_1912", new Vector2(0, -180), new Vector2(300, 60));
+        TextMeshProUGUI tmpNums = uv1912.AddComponent<TextMeshProUGUI>();
+        tmpNums.text = "1    9    1    2";
+        tmpNums.fontSize = 44;
+        tmpNums.alignment = TextAlignmentOptions.Center;
+        tmpNums.color = new Color(0.65f, 0.15f, 1f, 0.95f);
+        tmpNums.fontStyle = FontStyles.Bold;
+        tmpNums.raycastTarget = false;
+
+        // Chữ VOSS ẩn
+        GameObject vossObj = CreateRect(photoObj.transform, "VOSS_Watermark", new Vector2(120, -150), new Vector2(100, 30));
+        TextMeshProUGUI tmpVoss = vossObj.AddComponent<TextMeshProUGUI>();
+        tmpVoss.text = "V O S S";
+        tmpVoss.fontSize = 18;
+        tmpVoss.alignment = TextAlignmentOptions.Center;
+        tmpVoss.color = new Color(0.75f, 0.65f, 0.55f, 0.5f);
+        tmpVoss.fontStyle = FontStyles.Italic;
+        tmpVoss.raycastTarget = false;
+
+        // Tia sáng UV overlay
+        GameObject uvBeamObj = CreateRect(panel.transform, "UV_Beam_Overlay", Vector2.zero, new Vector2(600, 500));
+        Image imgUvBeam = uvBeamObj.AddComponent<Image>();
+        imgUvBeam.sprite = LoadRuntimeSprite("Assets/Sprites/man_4/uv_beam_glow.png");
+        imgUvBeam.preserveAspect = true;
+        imgUvBeam.color = new Color(0.6f, 0.15f, 1f, 0.5f);
+        imgUvBeam.raycastTarget = false;
+
+        // Mảnh kính vỡ & Chìa khóa nhỏ rơi ra (đặt trên cùng để bấm nhặt được ngay)
+        Sprite spManh = LoadRuntimeSprite("Assets/Sprites/man_4/manhguong.png");
+        GameObject shardObj = CreatePickableUIItem(panel.transform, "GlassShard_Drop", new Vector2(-240, -210), new Vector2(105, 75),
+            spManh, Color.white, "manh_kinh", "Mảnh kính vỡ");
+
+        Sprite spKey = LoadRuntimeSprite("Assets/Sprites/man_4/chiakhoa.png");
+        GameObject keyObj = CreatePickableUIItem(panel.transform, "SmallKey_Drop", new Vector2(240, -210), new Vector2(95, 65),
+            spKey, Color.white, "chia_khoa_nho", "Chìa khóa nhỏ");
+
+        // Nút Đèn UV
+        GameObject btnUvObj = CreateRect(panel.transform, "Btn_UV_Light", new Vector2(-380, 240), new Vector2(170, 55));
+        Image imgBtnUv = btnUvObj.AddComponent<Image>();
+        imgBtnUv.color = new Color(0.35f, 0.15f, 0.5f, 0.9f);
+        Button btnUv = btnUvObj.AddComponent<Button>();
+        CreateText(btnUvObj.transform, "Text", Vector2.zero, new Vector2(160, 45), "Đèn UV", 22, FontStyles.Normal, Color.white);
+
+        // Nút Kính Lúp
+        GameObject btnMagObj = CreateRect(panel.transform, "Btn_Magnify", new Vector2(-380, 160), new Vector2(170, 55));
+        btnMagObj.AddComponent<Image>().color = new Color(0.3f, 0.25f, 0.15f, 0.9f);
+        Button btnMag = btnMagObj.AddComponent<Button>();
+        CreateText(btnMagObj.transform, "Text", Vector2.zero, new Vector2(160, 45), "Kính Lúp", 22, FontStyles.Normal, Color.white);
+
+        CreatePanelCloseButtons(panel);
+
+        PhotoGlitchPuzzle puzzle = panel.AddComponent<PhotoGlitchPuzzle>();
+        puzzle.photoDisplay = imgPhoto;
+        puzzle.guideText = tmpGuide;
+        puzzle.spriteAge5 = spAge5;
+        puzzle.spriteAge15 = spAge15;
+        puzzle.spriteElderly = spElderly;
+        puzzle.spriteGlitch = spGlitch;
+        puzzle.timingRingIndicator = imgRing;
+        puzzle.crackedGlassOverlay = imgCrack;
+        puzzle.glassShardPickup = shardObj;
+        puzzle.smallKeyPickup = keyObj;
+        puzzle.uvToggleButton = btnUv;
+        puzzle.uvBeamOverlay = uvBeamObj;
+        puzzle.uvSecretNumbers = uv1912;
+        puzzle.uvButtonImage = imgBtnUv;
+        puzzle.magnifyingButton = btnMag;
+        puzzle.vossWatermark = vossObj;
+
+        puzzle.audioSource = panelAudio;
+        puzzle.freezeSuccessSfx = LoadRuntimeAudio("Assets/Audio/man_4/freeze_success.wav");
+        puzzle.freezeFailSfx = LoadRuntimeAudio("Assets/Audio/man_4/freeze_fail.wav");
+        puzzle.uvSwitchSfx = LoadRuntimeAudio("Assets/Audio/man_4/uv_switch.wav");
+        puzzle.glitchLoopSfx = LoadRuntimeAudio("Assets/Audio/man_4/glitch_loop.wav");
+        puzzle.glassDropSfx = LoadRuntimeAudio("Assets/Audio/man_4/glass_drop.wav");
+
+        panel.SetActive(false);
+        ozv.zoomPanel = panel;
     }
 
     // =========================================================================

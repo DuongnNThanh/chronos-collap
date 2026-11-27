@@ -183,6 +183,16 @@ public class AudioManager : MonoBehaviour
         var go = new GameObject("AudioManager");
         DontDestroyOnLoad(go);
         go.AddComponent<AudioManager>();
+        Debug.Log("[AudioManager] Khởi động");
+    }
+
+    // Scene ĐẦU TIÊN khi bấm Play: không dựa vào sự kiện sceneLoaded (project bật "Enter Play Mode Options",
+    // scene được nạp lại từ bản tạm nên sự kiện có thể không tới / tới với mode lạ) -> tự xử lý ngay sau khi scene nạp xong.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void AfterFirstScene()
+    {
+        if (Instance == null) Boot();
+        Instance.HandleScene(SceneManager.GetActiveScene());
     }
 
     private void Awake()
@@ -211,9 +221,19 @@ public class AudioManager : MonoBehaviour
         return a;
     }
 
+    private Scene lastScene;
+
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (mode != LoadSceneMode.Single) return;
+        if (mode == LoadSceneMode.Additive) return;
+        HandleScene(scene);
+    }
+
+    /// <summary>Vào scene mới: điền âm thanh trống, đổi nhạc nền. Gọi 2 lần cho cùng 1 scene thì bỏ qua lần sau.</summary>
+    private void HandleScene(Scene scene)
+    {
+        if (!scene.IsValid() || scene == lastScene) return;
+        lastScene = scene;
         FillEmptyClips();
         string m; MusicTable.TryGetValue(scene.name, out m);
         if (m == null) m = "bgm_" + scene.name.ToLowerInvariant();
@@ -222,7 +242,7 @@ public class AudioManager : MonoBehaviour
         string a; AmbienceTable.TryGetValue(scene.name, out a);
         AudioClip amb = Load(a, MusicFolder);
         PlayAmbience(amb);
-        Debug.Log("[AudioManager] " + scene.name + ": nhạc nền = " + (bgm != null ? bgm.name : "(không có file " + m + ")") +
+        Debug.Log("[AudioManager] scene '" + scene.name + "': nhạc nền = " + (bgm != null ? bgm.name : "(không có file " + m + ")") +
                   (a != null ? ", môi trường = " + (amb != null ? amb.name : "(không có file " + a + ")") : "") +
                   ", âm lượng nhạc " + MusicVolume.ToString("0.00") + " / hiệu ứng " + SfxVolume.ToString("0.00") +
                   (FindAnyObjectByType<AudioListener>() == null ? "  !! SCENE KHÔNG CÓ AudioListener -> không nghe được gì" : ""));
@@ -438,7 +458,7 @@ public class AudioManager : MonoBehaviour
     private void FillEmptyClips()
     {
         const BindingFlags F = BindingFlags.Instance | BindingFlags.Public;
-        foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include))
         {
             if (mb == null) continue;
             System.Type t = mb.GetType();

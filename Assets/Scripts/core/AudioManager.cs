@@ -207,7 +207,7 @@ public class AudioManager : MonoBehaviour
     {
         var a = gameObject.AddComponent<AudioSource>();
         a.playOnAwake = false; a.loop = loop; a.spatialBlend = 0f;
-        a.volume = 0f;
+        a.volume = loop ? 0f : 1f;   // nhạc/môi trường bắt đầu từ 0 rồi mờ dần lên; hiệu ứng để 1 (PlayOneShot nhân với volume này)
         return a;
     }
 
@@ -216,9 +216,16 @@ public class AudioManager : MonoBehaviour
         if (mode != LoadSceneMode.Single) return;
         FillEmptyClips();
         string m; MusicTable.TryGetValue(scene.name, out m);
-        PlayMusic(Load(m ?? ("bgm_" + scene.name.ToLowerInvariant()), MusicFolder));
+        if (m == null) m = "bgm_" + scene.name.ToLowerInvariant();
+        AudioClip bgm = Load(m, MusicFolder);
+        PlayMusic(bgm);
         string a; AmbienceTable.TryGetValue(scene.name, out a);
-        PlayAmbience(Load(a, MusicFolder));
+        AudioClip amb = Load(a, MusicFolder);
+        PlayAmbience(amb);
+        Debug.Log("[AudioManager] " + scene.name + ": nhạc nền = " + (bgm != null ? bgm.name : "(không có file " + m + ")") +
+                  (a != null ? ", môi trường = " + (amb != null ? amb.name : "(không có file " + a + ")") : "") +
+                  ", âm lượng nhạc " + MusicVolume.ToString("0.00") + " / hiệu ứng " + SfxVolume.ToString("0.00") +
+                  (FindAnyObjectByType<AudioListener>() == null ? "  !! SCENE KHÔNG CÓ AudioListener -> không nghe được gì" : ""));
     }
 
     // ------------------------------------------------------------------ HIỆU ỨNG
@@ -253,7 +260,11 @@ public class AudioManager : MonoBehaviour
         musicActive = 1 - musicActive;
         AudioSource to = music[musicActive];
         to.Stop(); to.clip = clip; to.volume = 0f;
-        if (clip != null) to.Play();
+        if (clip != null)
+        {
+            if (clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
+            to.Play();
+        }
         float startFrom = from.volume;
         for (float t = 0f; t < musicFade; t += Time.unscaledDeltaTime)
         {

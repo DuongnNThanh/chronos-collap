@@ -126,7 +126,7 @@ public class InventoryManager : MonoBehaviour
 
     private void ClearSlot(int index)
     {
-        if (index < 0 || index >= slotItemIDs.Length) return;
+        if (slotItemIDs == null || index < 0 || index >= slotItemIDs.Length) return;
         slotItemIDs[index] = "";
         if (slotIconImages[index] != null)
         {
@@ -152,9 +152,15 @@ public class InventoryManager : MonoBehaviour
 // 3. Làm trống toàn bộ túi đồ khi chuyển sang màn chơi mới
     public void ClearAllItems()
     {
-        // Xóa sạch danh sách item hiện tại và reset toàn bộ ô slot về trống
         DeselectAll();
         if (slotItemIDs == null) return;
         for (int i = 0; i < slotItemIDs.Length; i++) ClearSlot(i);
+    }
+
+    // 4. Kiểm tra trong túi có vật phẩm này không (không cần đang cầm) - từ Màn 3
+    public bool HasItem(string itemID)
+    {
+        if (string.IsNullOrEmpty(itemID) || slotItemIDs == null) return false;
+        return System.Array.IndexOf(slotItemIDs, itemID) >= 0;
     }
 }

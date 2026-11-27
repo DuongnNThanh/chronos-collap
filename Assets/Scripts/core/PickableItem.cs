@@ -29,6 +29,9 @@ public class PickableItem : MonoBehaviour, IPointerClickHandler
         Collect();
     }
 
+    [Header("Âm thanh khi nhặt (tùy chọn)")]
+    public AudioClip pickupSfx;
+
     private void Collect()
     {
         if (InventoryManager.Instance == null) return;
@@ -38,6 +41,19 @@ public class PickableItem : MonoBehaviour, IPointerClickHandler
 
         if (isAdded)
         {
+            AudioClip clip = pickupSfx;
+#if UNITY_EDITOR
+            if (clip == null)
+            {
+                clip = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/man_4/tieng_nhat_vat_pham.wav");
+            }
+#endif
+            if (clip != null)
+            {
+                Vector3 camPos = Camera.main != null ? Camera.main.transform.position : transform.position;
+                AudioSource.PlayClipAtPoint(clip, camPos, 0.85f);
+            }
+
             // Đổi trạng thái hình nền (nếu có gán)
             if (spriteAfterPickup != null)
             {

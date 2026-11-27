@@ -117,15 +117,32 @@ public class InventoryManager : MonoBehaviour
     {
         if (string.IsNullOrEmpty(selectedItemID)) return;
 
-        // Xóa item có ID == selectedItemID khỏi danh sách túi đồ của bạn và cập nhật lại UI
-        // (Gọi lại hàm cập nhật slot UI hiện có trong InventoryManager của bạn tại đây)
+        if (currentSelectedIndex >= 0 && currentSelectedIndex < slotItemIDs.Length)
+        {
+            slotItemIDs[currentSelectedIndex] = "";
+            if (slotIconImages != null && currentSelectedIndex < slotIconImages.Length && slotIconImages[currentSelectedIndex] != null)
+            {
+                slotIconImages[currentSelectedIndex].sprite = null;
+                slotIconImages[currentSelectedIndex].gameObject.SetActive(false);
+            }
+        }
         DeselectAll();
     }
 
-// 3. Làm trống toàn bộ túi đồ khi chuyển sang màn chơi mới
     public void ClearAllItems()
     {
-        // Xóa sạch danh sách item hiện tại và reset toàn bộ ô slot về trống
+        if (slotItemIDs != null)
+        {
+            for (int i = 0; i < slotItemIDs.Length; i++)
+            {
+                slotItemIDs[i] = "";
+                if (slotIconImages != null && i < slotIconImages.Length && slotIconImages[i] != null)
+                {
+                    slotIconImages[i].sprite = null;
+                    slotIconImages[i].gameObject.SetActive(false);
+                }
+            }
+        }
         DeselectAll();
     }
 }

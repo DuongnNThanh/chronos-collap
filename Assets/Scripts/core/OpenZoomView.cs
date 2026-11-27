@@ -14,6 +14,7 @@ public class OpenZoomView : MonoBehaviour
 
         if (zoomPanel != null && !zoomPanel.activeSelf)
         {
+            zoomPanel.transform.SetAsLastSibling();
             zoomPanel.SetActive(true);
         }
     }

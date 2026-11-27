@@ -58,6 +58,7 @@ public class InventoryManager : MonoBehaviour
                 slotIconImages[i].color = Color.white; // Ép giữ nguyên màu gốc của ảnh khi nhặt
                 slotIconImages[i].preserveAspect = true;
                 slotIconImages[i].gameObject.SetActive(true);
+                AudioManager.Play(AudioManager.SfxPickup);
                 return true; // Nhặt đồ thành công
             }
         }
@@ -70,6 +71,7 @@ public class InventoryManager : MonoBehaviour
     {
         if (slotIndex < 0 || slotIndex >= slotItemIDs.Length) return;
         if (string.IsNullOrEmpty(slotItemIDs[slotIndex])) return; // Ô trống thì không làm gì
+        AudioManager.Play(AudioManager.SfxSelect);
 
         // Nếu bấm lại vào ô đang chọn -> Bỏ chọn (nhỏ lại)
         if (currentSelectedIndex == slotIndex)
@@ -117,9 +119,34 @@ public class InventoryManager : MonoBehaviour
     {
         if (string.IsNullOrEmpty(selectedItemID)) return;
 
-        // Xóa item có ID == selectedItemID khỏi danh sách túi đồ của bạn và cập nhật lại UI
-        // (Gọi lại hàm cập nhật slot UI hiện có trong InventoryManager của bạn tại đây)
+        int idx = currentSelectedIndex;
         DeselectAll();
+        if (idx >= 0) ClearSlot(idx);
+    }
+
+    private void ClearSlot(int index)
+    {
+        if (index < 0 || index >= slotItemIDs.Length) return;
+        slotItemIDs[index] = "";
+        if (slotIconImages[index] != null)
+        {
+            slotIconImages[index].sprite = null;
+            slotIconImages[index].gameObject.SetActive(false);
+        }
+    }
+
+// 2b. Lấy một vật phẩm ra khỏi túi theo ID (VD: đưa đồng hồ cho tên sát thủ)
+    public bool RemoveItem(string itemID)
+    {
+        if (string.IsNullOrEmpty(itemID) || slotItemIDs == null) return false;
+        for (int i = 0; i < slotItemIDs.Length; i++)
+        {
+            if (slotItemIDs[i] != itemID) continue;
+            if (currentSelectedIndex == i) DeselectAll();
+            ClearSlot(i);
+            return true;
+        }
+        return false;
     }
 
 // 3. Làm trống toàn bộ túi đồ khi chuyển sang màn chơi mới
@@ -127,5 +154,7 @@ public class InventoryManager : MonoBehaviour
     {
         // Xóa sạch danh sách item hiện tại và reset toàn bộ ô slot về trống
         DeselectAll();
+        if (slotItemIDs == null) return;
+        for (int i = 0; i < slotItemIDs.Length; i++) ClearSlot(i);
     }
 }

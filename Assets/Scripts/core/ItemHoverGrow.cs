@@ -10,6 +10,12 @@ public class ItemHoverGlow : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     private GameObject glowOverlay;
 
+    /// <summary>Tắt ngay lớp sáng (dùng khi vật đang được kéo đi, tránh lớp sáng kẹt lại).</summary>
+    public void HideGlow()
+    {
+        if (glowOverlay != null) glowOverlay.SetActive(false);
+    }
+
     private void Start()
     {
         // Trường hợp 1: Đối tượng là UI Image (nằm trong Canvas)
@@ -65,14 +71,24 @@ public class ItemHoverGlow : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         if (glowOverlay != null) glowOverlay.SetActive(false);
     }
 
+    // Vật 2D ngoài phòng đang nằm dưới con trỏ (AudioManager dùng để biết vừa bấm vào vật nào)
+    public static GameObject Hovered { get; private set; }
+
     // Dành cho 2D Sprite (ngoài phòng)
     private void OnMouseEnter()
     {
         if (glowOverlay != null) glowOverlay.SetActive(true);
+        Hovered = gameObject;
     }
 
     private void OnMouseExit()
     {
         if (glowOverlay != null) glowOverlay.SetActive(false);
+        if (Hovered == gameObject) Hovered = null;
+    }
+
+    private void OnDisable()
+    {
+        if (Hovered == gameObject) Hovered = null;
     }
 }

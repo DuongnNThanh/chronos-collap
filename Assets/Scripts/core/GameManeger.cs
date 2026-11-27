@@ -8,15 +8,18 @@ public class GameManager : MonoBehaviour
     [Header("Danh sách tên Scene theo đúng thứ tự")]
     public string[] levelSceneNames = { "Man_1", "Man_2", "Man_3", "Man_4", "Man_5" };
 
+    // GameManager nằm ở GỐC prefab core_system (cùng Canvas, túi đồ, EventSystem...), mỗi scene đã có core_system riêng.
+    // KHÔNG dùng DontDestroyOnLoad: nếu giữ lại thì cả core_system của scene cũ (kể cả lớp trắng đang phủ kín màn hình)
+    // bị mang sang scene mới, còn core_system của scene mới (Canvas + panel + túi đồ của nó) lại bị xóa -> màn hình trắng.
+    // Tiến độ đã lưu bằng PlayerPrefs nên không cần giữ đối tượng này giữa các scene.
     private void Awake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
         Instance = this;
-        DontDestroyOnLoad(gameObject);
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
     }
 
     // Đồng đội chỉ cần gọi hàm này ở sự kiện onPuzzleSolved của câu đố cuối màn

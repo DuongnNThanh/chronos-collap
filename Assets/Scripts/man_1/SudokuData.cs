@@ -1,0 +1,6 @@
+// SINH TU DONG boi tools/gen_phase2_assets.py - dung sua tay. Sudoku 9x9 (0 = o trong), nghiem duy nhat, 44 o trong.
+public static class SudokuData
+{
+    public static readonly int[] Puzzle = { 0, 9, 0, 0, 0, 5, 3, 4, 1, 7, 2, 0, 1, 9, 0, 0, 0, 0, 1, 0, 0, 6, 0, 0, 7, 0, 2, 0, 3, 0, 0, 0, 0, 6, 8, 7, 0, 8, 5, 9, 0, 1, 0, 0, 0, 4, 7, 2, 8, 6, 0, 0, 0, 0, 0, 6, 8, 0, 1, 0, 0, 7, 4, 0, 0, 0, 5, 0, 6, 0, 0, 8, 3, 0, 9, 0, 0, 0, 0, 6, 0 };
+    public static readonly int[] Solution = { 8, 9, 6, 7, 2, 5, 3, 4, 1, 7, 2, 3, 1, 9, 4, 8, 5, 6, 1, 5, 4, 6, 3, 8, 7, 9, 2, 9, 3, 1, 4, 5, 2, 6, 8, 7, 6, 8, 5, 9, 7, 1, 4, 2, 3, 4, 7, 2, 8, 6, 3, 5, 1, 9, 5, 6, 8, 3, 1, 9, 2, 7, 4, 2, 1, 7, 5, 4, 6, 9, 3, 8, 3, 4, 9, 2, 8, 7, 1, 6, 5 };
+}

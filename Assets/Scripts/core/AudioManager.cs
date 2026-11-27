@@ -118,6 +118,11 @@ public class AudioManager : MonoBehaviour
         new[] { "ui_dong|ui_click",         "btn_close", "close" },
     };
 
+    /// <summary>Scene bật "tiếng bấm chung" (cách 3). Rỗng = mọi scene.
+    /// Màn 3, 4 đang tự phát tiếng bằng AudioSource riêng nên chưa bật (tránh kêu chồng 2 tiếng).
+    /// Màn nào muốn dùng: thêm tên scene vào đây và đổi tiếng riêng sang AudioManager.Play(...).</summary>
+    public static readonly HashSet<string> ClickSoundScenes = new HashSet<string> { "Man_1", "Man_1_Chem", "Man_1_1914" };
+
     /// <summary>Tiếng chung (không theo tên).</summary>
     public const string SfxPickup = "nhat_do|ui_click";        // nhặt vào túi
     public const string SfxSelect = "chon_do|ui_click";        // chọn đồ trong túi
@@ -317,6 +322,7 @@ public class AudioManager : MonoBehaviour
     {
         var p = Pointer.current;
         if (p == null || !p.press.wasPressedThisFrame) return;
+        if (ClickSoundScenes.Count > 0 && !ClickSoundScenes.Contains(SceneManager.GetActiveScene().name)) { pressTarget = null; return; }
         pressPos = p.position.ReadValue();
         pressWasUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
         // Vật 2D ngoài phòng: OnMouseDown đã chạy TRƯỚC Update -> vật nào đang sáng viền (con trỏ đang ở trên) là vật vừa bấm.

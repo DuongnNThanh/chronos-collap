@@ -49,6 +49,12 @@ public class InventoryManager : MonoBehaviour
     // Hàm tự động nhét đồ vào ô trống đầu tiên
     public bool AddItem(Sprite itemSprite, string itemID)
     {
+        return AddItem(itemSprite, itemID, null);
+    }
+
+    // pickupSound: tiếng nhặt riêng của vật (VD: PickableItem.pickupSfx). null = tiếng nhặt mặc định của AudioManager.
+    public bool AddItem(Sprite itemSprite, string itemID, AudioClip pickupSound)
+    {
         for (int i = 0; i < slotIconImages.Length; i++)
         {
             if (string.IsNullOrEmpty(slotItemIDs[i]))
@@ -58,7 +64,8 @@ public class InventoryManager : MonoBehaviour
                 slotIconImages[i].color = Color.white; // Ép giữ nguyên màu gốc của ảnh khi nhặt
                 slotIconImages[i].preserveAspect = true;
                 slotIconImages[i].gameObject.SetActive(true);
-                AudioManager.Play(AudioManager.SfxPickup);
+                if (pickupSound != null) AudioManager.Play(pickupSound);
+                else AudioManager.Play(AudioManager.SfxPickup);
                 return true; // Nhặt đồ thành công
             }
         }
@@ -149,7 +156,6 @@ public class InventoryManager : MonoBehaviour
         return false;
     }
 
-// 3. Làm trống toàn bộ túi đồ khi chuyển sang màn chơi mới
     public void ClearAllItems()
     {
         DeselectAll();

@@ -51,17 +51,7 @@ public class BackgroundPhotoGlitch : MonoBehaviour
     {
         stateSprites = new Sprite[] { spriteNormal, spriteStateA, spriteStateB, spriteStateC };
 
-        // Phát nhạc nền rùng rợn
-        if (audioSource != null)
-        {
-            if (eerieAmbientClip != null)
-            {
-                audioSource.clip = eerieAmbientClip;
-                audioSource.loop = true;
-                audioSource.volume = 0.35f;
-                audioSource.Play();
-            }
-        }
+        // Nhạc nền Màn 4 giờ do AudioManager (bgm_man1_phong) đảm nhiệm xuyên suốt cả 3 phòng
 
         // Bắt đầu glitch burst ngẫu nhiên
         StartCoroutine(GlitchBurstRoutine());

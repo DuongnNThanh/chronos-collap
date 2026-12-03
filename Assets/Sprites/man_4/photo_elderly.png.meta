@@ -105,10 +105,10 @@ TextureImporter:
       name: photo_elderly_0
       rect:
         serializedVersion: 2
-        x: 0
+        x: 1
         y: 0
-        width: 195
-        height: 227
+        width: 205
+        height: 268
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}

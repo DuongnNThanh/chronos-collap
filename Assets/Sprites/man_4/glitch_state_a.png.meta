@@ -114,10 +114,10 @@ TextureImporter:
       name: glitch_state_a_0
       rect:
         serializedVersion: 2
-        x: 421
-        y: 479
-        width: 172
-        height: 40
+        x: 413
+        y: 290
+        width: 197
+        height: 229
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}

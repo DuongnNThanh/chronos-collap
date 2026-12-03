@@ -2,13 +2,15 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 
 /// <summary>
-/// Cánh cửa chuyển phòng khi click trực tiếp trong Scene (ví dụ: Cửa bên phải ở room_center sang room_right).
+/// Cánh cửa chuyển phòng khi click trực tiếp trong Scene.
+/// Hỗ trợ nhảy thẳng tới chỉ số phòng cố định (directTargetRoomIndex >= 0) hoặc xoay trái/phải.
 /// </summary>
 [RequireComponent(typeof(Collider2D))]
 public class DoorTransition : MonoBehaviour
 {
     public enum Direction { Right, Left }
     public Direction targetDirection = Direction.Right;
+    public int directTargetRoomIndex = -1;
 
     public AudioSource audioSource;
     public AudioClip doorOpenSfx;
@@ -23,8 +25,13 @@ public class DoorTransition : MonoBehaviour
 
         if (doorOpenSfx != null)
         {
-            Vector3 camPos = Camera.main != null ? Camera.main.transform.position : transform.position;
-            AudioSource.PlayClipAtPoint(doorOpenSfx, camPos, 0.85f);
+            AudioManager.Play(doorOpenSfx);
+        }
+
+        if (directTargetRoomIndex >= 0)
+        {
+            rm.GoToRoom(directTargetRoomIndex);
+            return;
         }
 
         if (targetDirection == Direction.Right)

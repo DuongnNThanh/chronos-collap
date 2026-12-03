@@ -5,7 +5,7 @@ using UnityEngine.UI;
 /// <summary>
 /// Panel zoom cánh tay (câu đố hiến máu). Không có chữ.
 ///   - Cầm dao mổ, bấm vào mạch máu -> mạch máu bị rạch, máu chảy dọc mạch và nhỏ xuống mặt bàn thành vũng.
-///   - Cầm ống thủy tinh rỗng, bấm vào máu -> hứng máu: ống rỗng đổi thành ống máu (ID ong_mau), panel tự đóng.
+///   - Cầm lọ rỗng, bấm vào máu -> hứng máu: lọ rỗng đổi thành lọ máu (ID binh_mau), panel tự đóng.
 /// </summary>
 public class ArmZoomPanel : MonoBehaviour
 {
@@ -21,16 +21,16 @@ public class ArmZoomPanel : MonoBehaviour
     public RectTransform dripStart;
     public RectTransform dripEnd;
     public Image pool;
-    [Tooltip("Vùng bấm quanh vũng máu để hứng bằng ống thủy tinh")]
+    [Tooltip("Vùng bấm quanh vũng máu để hứng bằng lọ rỗng")]
     public Button poolButton;
     public Image dropTemplate;
     public Color bloodColor = new Color(0.72f, 0.09f, 0.11f, 1f);
 
     [Header("Vật phẩm")]
     public string scalpelID = "dao_mo";
-    public string tubeID = "ong_thuy_tinh";
-    public string bloodTubeID = "ong_mau";
-    public Sprite bloodTubeSprite;
+    public string flaskID = "binh_rong";
+    public string bloodFlaskID = "binh_mau";
+    public Sprite bloodFlaskSprite;
     public float closeDelay = 0.9f;
 
     [Header("Âm thanh (bỏ trống)")]
@@ -50,7 +50,11 @@ public class ArmZoomPanel : MonoBehaviour
         ShowState();
     }
 
-    public void Open() { gameObject.SetActive(true); }
+    public void Open()
+    {
+        OpenZoomView.BringToFrontBelowInventory(transform);       // trên các panel khác, dưới túi đồ
+        gameObject.SetActive(true);
+    }
     public void Close() { gameObject.SetActive(false); }
 
     private void OnEnable()
@@ -142,12 +146,12 @@ public class ArmZoomPanel : MonoBehaviour
     // =========================================================== HỨNG MÁU
     private void OnPool()
     {
-        if (!Cut || Collected || !Holding(tubeID)) return;
+        if (!Cut || Collected || !Holding(flaskID)) return;
         var inv = InventoryManager.Instance;
         inv.ConsumeSelectedItem();
-        inv.AddItem(bloodTubeSprite, bloodTubeID);
+        inv.AddItem(bloodFlaskSprite, bloodFlaskID);
         Collected = true;
-        if (manager != null) manager.OnBloodCollected();          // có ống máu rồi: cánh tay giơ lên biến mất hẳn
+        if (manager != null) manager.OnBloodCollected();          // có lọ máu rồi: cánh tay giơ lên biến mất hẳn
         Play(sfxFill);
         if (poolButton != null) poolButton.gameObject.SetActive(false);
         StartCoroutine(CloseSoon());

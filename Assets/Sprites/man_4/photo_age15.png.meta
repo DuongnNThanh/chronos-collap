@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 7ab8e724a366cd14d989f1ddabc6fa39
+guid: a9e3b6dd861b4534bb06eeafa25c8d5c
 TextureImporter:
   internalIDToNameTable:
   - first:
@@ -105,10 +105,10 @@ TextureImporter:
       name: photo_age15_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 195
-        height: 227
+        x: 3
+        y: 2
+        width: 203
+        height: 265
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}

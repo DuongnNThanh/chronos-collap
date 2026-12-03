@@ -38,14 +38,10 @@ public class PickableItem : MonoBehaviour, IPointerClickHandler
 
         // Tiếng nhặt riêng (tùy chọn). Túi đồ phát tiếng này thay cho tiếng nhặt mặc định -> mỗi lần nhặt chỉ kêu 1 lần.
         AudioClip clip = pickupSfx;
-#if UNITY_EDITOR
-        // Màn 4: ô pickupSfx đang trống -> tạm lấy file theo đường dẫn. CHỈ chạy trong Editor:
-        // bản build sẽ dùng tiếng mặc định, muốn đúng tiếng Màn 4 thì kéo file vào ô pickupSfx.
         if (clip == null && gameObject.scene.name == "Man_4")
         {
-            clip = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/man_4/tieng_nhat_vat_pham.wav");
+            clip = Resources.Load<AudioClip>("SFX/ui_click");
         }
-#endif
 
         // Gửi vật phẩm vào ô trống đầu tiên trong hàng đợi Inventory
         bool isAdded = InventoryManager.Instance.AddItem(itemIcon, itemID, clip);

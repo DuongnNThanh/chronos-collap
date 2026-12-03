@@ -157,7 +157,11 @@ public class ChemistryPuzzleManager : MonoBehaviour
 
         if (ShellDissolved)
         {
-            if (rewardPanel != null) rewardPanel.SetActive(true); // mở (hoặc mở lại) panel phần thưởng
+            if (rewardPanel != null)                              // mở (hoặc mở lại) panel phần thưởng, nằm trên panel bàn nhưng dưới túi đồ
+            {
+                OpenZoomView.BringToFrontBelowInventory(rewardPanel.transform);
+                rewardPanel.SetActive(true);
+            }
             onRewardOpened?.Invoke();
             return;
         }

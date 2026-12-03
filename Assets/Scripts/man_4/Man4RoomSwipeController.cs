@@ -12,7 +12,7 @@ public class Man4RoomSwipeController : MonoBehaviour
     public float swipeThresholdPixels = 120f;
 
     [Header("--- Lia camera nhẹ theo chiều rộng phòng ---")]
-    public float maxCameraPanX = 1.1f;
+    public float maxCameraPanX = 0.45f;
     public float panSmoothSpeed = 4f;
 
     private Vector2 dragStartPos;
@@ -105,7 +105,9 @@ public class Man4RoomSwipeController : MonoBehaviour
     {
         string[] panelNames = {
             "PhotoZoom_Panel", "CabinetZoom_Panel", "CorpseZoom_Panel",
-            "DarkroomZoom_Panel", "MicroscopeZoom_Panel", "VaccineCraftZoom_Panel", "VentilationZoom_Panel"
+            "MicroscopeZoom_Panel", "VaccineCraftZoom_Panel", "VentilationZoom_Panel",
+            "BedZoom_Panel", "DrainZoom_Panel",
+            "Inventory_Inspect_Modal"
         };
         foreach (string n in panelNames)
         {

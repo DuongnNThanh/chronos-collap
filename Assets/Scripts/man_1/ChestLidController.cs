@@ -87,7 +87,11 @@ public class ChestLidController : MonoBehaviour
         AudioManager.Play(sfxOpen);
 
         if (currentZoomPanel != null) currentZoomPanel.SetActive(false);
-        if (insideChestPanel != null) insideChestPanel.SetActive(true);
+        if (insideChestPanel != null)
+        {
+            OpenZoomView.BringToFrontBelowInventory(insideChestPanel.transform);   // trên các panel khác, dưới túi đồ
+            insideChestPanel.SetActive(true);
+        }
 
         onLidOpened?.Invoke();
     }

@@ -9,11 +9,12 @@ using UnityEngine.UI;
 ///
 /// Phòng TỐI cho tới khi lắp Lõi Năng Lượng: chỉ vùng ổ cắm sáng, chưa bấm/nhặt được gì. Lắp Lõi xong đèn bật sáng, mọi thứ dùng được.
 /// Câu đố 1 - Nhiên liệu sinh học:
-///   1. Nhặt dao mổ, ống thủy tinh, bình rỗng trong phòng.
+///   1. Nhặt dao mổ, lọ rỗng (bên phải phòng, để cánh tay giơ lên không che).
 ///   2. Bấm kén -> phụ đề "Cần nuôi sống nó bằng máu tươi" + cánh tay giơ lên. Bấm cánh tay -> panel zoom (ArmZoomPanel):
-///      dao mổ rạch mạch máu, ống thủy tinh hứng máu -> ống máu. Có ống máu rồi thì cánh tay biến mất hẳn.
-///   3. Cầm ống máu bấm KÉN -> tưới máu lên kén -> kén đập như tim, nứt, bướm bung cánh rồi rơi, dầu đen chảy ra từ thân bướm.
-///   4. Cầm bình rỗng bấm kén (chỗ dầu nhỏ giọt) -> hứng dầu như hứng máu -> bình dầu đen.
+///      dao mổ rạch mạch máu, lọ rỗng hứng máu -> lọ máu. Có lọ máu rồi thì cánh tay biến mất hẳn.
+///   3. Cầm lọ máu bấm KÉN -> tưới máu lên kén -> kén đập như tim, nứt, bướm bung cánh rồi rơi, dầu đen chảy ra từ thân bướm.
+///      Tưới xong lọ trở lại thành lọ rỗng trong túi đồ.
+///   4. Cầm lọ rỗng bấm kén (chỗ dầu nhỏ giọt) -> hứng dầu như hứng máu -> lọ dầu đen.
 ///   5. Cầm bình dầu đen bấm PHỄU (trên bình thủy tinh) -> đổ vào; dầu dâng lên 15% bình thủy tinh.
 /// Câu đố 2 - Tìm tọa độ thời gian:
 ///   6. Cầm Lõi Năng Lượng bấm ổ cắm tròn (bước này làm trước, vì phòng đang tối).
@@ -26,12 +27,14 @@ public class LeftRoomManager : MonoBehaviour
 
     [Header("ID vật phẩm trong túi đồ")]
     public string scalpelID = "dao_mo";
-    public string tubeID = "ong_thuy_tinh";
-    public string bloodTubeID = "ong_mau";
+    [Tooltip("Một chiếc lọ duy nhất đựng cả máu lẫn dầu đen")]
     public string flaskID = "binh_rong";
+    public string bloodFlaskID = "binh_mau";
     public string oilFlaskID = "binh_dau_den";
     public string coreID = "loi_nang_luong";
-    [Tooltip("Icon của bình đã có dầu đen (thay cho bình rỗng)")]
+    [Tooltip("Icon lọ rỗng: trả lại vào túi đồ sau khi tưới máu lên kén, để hứng dầu đen")]
+    public Sprite emptyFlaskSprite;
+    [Tooltip("Icon của lọ đã có dầu đen (thay cho lọ rỗng)")]
     public Sprite oilFlaskSprite;
 
     [Header("Kén bướm: 4 trạng thái (kín, nứt, bướm bung cánh, bướm rơi) - cùng kích thước, cùng vị trí giá sắt")]
@@ -112,6 +115,7 @@ public class LeftRoomManager : MonoBehaviour
 
     private bool busy;
     private bool feedInProgress, collectInProgress, pourInProgress;
+    private bool emptyFlaskReturned;
     private float baseScale = -1f;
 
     // =========================================================== KHỞI TẠO
@@ -186,7 +190,7 @@ public class LeftRoomManager : MonoBehaviour
     {
         if (!CocoonFed)
         {
-            if (Holding(bloodTubeID))                                      // cầm ống máu bấm kén: tưới máu lên kén
+            if (Holding(bloodFlaskID))                                     // cầm lọ máu bấm kén: tưới máu lên kén
             {
                 InventoryManager.Instance.ConsumeSelectedItem();
                 StartCoroutine(FeedRoutine());
@@ -197,7 +201,7 @@ public class LeftRoomManager : MonoBehaviour
             if (!ArmOffered) StartCoroutine(RaiseArm());
             return;
         }
-        if (!OilCollected && Holding(flaskID))                              // cầm bình rỗng bấm kén: hứng dầu đen
+        if (!OilCollected && Holding(flaskID))                              // cầm lọ rỗng bấm kén: hứng dầu đen
         {
             InventoryManager.Instance.ConsumeSelectedItem();
             StartCoroutine(CollectOilRoutine());
@@ -230,7 +234,7 @@ public class LeftRoomManager : MonoBehaviour
         armZoom.Open();
     }
 
-    /// <summary>Gọi từ ArmZoomPanel khi đã hứng được máu: cánh tay không hiện ra nữa.</summary>
+    /// <summary>Gọi từ ArmZoomPanel khi đã hứng được máu vào lọ: cánh tay không hiện ra nữa.</summary>
     public void OnBloodCollected()
     {
         BloodCollected = true;
@@ -245,7 +249,7 @@ public class LeftRoomManager : MonoBehaviour
         if (raisedArm != null) raisedArm.gameObject.SetActive(false);
         if (armZoom != null) armZoom.gameObject.SetActive(false);
 
-        // đổ ống máu lên kén: giọt máu rơi từ phía trên xuống thân kén
+        // đổ lọ máu lên kén: giọt máu rơi từ phía trên xuống thân kén
         Play(sfxPourBlood);
         Vector3 pour = cocoonPour != null ? cocoonPour.position : cocoon.transform.position;
         for (int i = 0; i < 16; i++)
@@ -253,6 +257,7 @@ public class LeftRoomManager : MonoBehaviour
             StartCoroutine(DropFall(pour + new Vector3(Random.Range(-0.15f, 0.15f), 2.2f, 0f), pour.y, bloodColor, 0.55f));
             yield return new WaitForSeconds(0.1f);
         }
+        ReturnEmptyFlask();                                                  // đổ hết máu: lọ rỗng về túi đồ để hứng dầu đen
         yield return new WaitForSeconds(0.5f);
 
         // kén hút máu, đập thình thịch như quả tim
@@ -306,6 +311,16 @@ public class LeftRoomManager : MonoBehaviour
         }
         if (cocoonFade != null) SetAlpha(cocoonFade, 0f);
         if (raisedArm != null) raisedArm.gameObject.SetActive(false);
+        ReturnEmptyFlask();
+    }
+
+    /// <summary>Lọ máu đã đổ hết lên kén: trả lọ rỗng vào túi đồ (chỉ một lần).</summary>
+    private void ReturnEmptyFlask()
+    {
+        if (emptyFlaskReturned) return;
+        emptyFlaskReturned = true;
+        var inv = InventoryManager.Instance;
+        if (inv != null) inv.AddItem(emptyFlaskSprite, flaskID);
     }
 
     private float BaseScale()

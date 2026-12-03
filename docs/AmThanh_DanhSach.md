@@ -122,6 +122,29 @@ Ghi mỗi file đã tải vào bảng **Credits** ở cuối tài liệu.
 
 ---
 
+## Màn 2 (boong-ke, Versailles)
+**Dùng lại file của Màn 1** (không cần tải thêm): `ui_click` (bấm số/phím, gõ chữ mật mã, mở ô dò mìn, đếm ngược bom, kim rơi), `cham_giay` (nhét bông, rạch gấu, dán băng gạc, rắc tro, đặt bản đồ), `dao_rach` (rạch da, cắt mạch), `ui_mo_can_canh` (mỗi lần mở một panel). Ngoài ra Man_2 bật "tiếng bấm chung" như Màn 1 (nhặt đồ, đóng panel, chạm vật).
+
+**Tiếng riêng Màn 2** (Màn 1 không có): tự sinh sẵn bằng `python tools/gen_man2_sfx.py` (tổng hợp, không bản quyền) trong `SFX/`, tên có tiền tố `m2_` để không lẫn sang Màn 1. Thiếu file thì tự dùng tiếng bấm `ui_click`. Nhạc nền: `Music/bgm_man2.wav` (u ám, lặp 48 s, cũng tổng hợp). **Muốn thay bằng file thật** (Freesound / Pixabay): xóa file `.wav` cùng tên rồi thả file mới (cùng tên, đuôi .wav/.ogg/.mp3) vào đúng thư mục; script không ghi đè file đã có.
+
+| Tên file (SFX/) | Khi nào |
+|---|---|
+| `m2_khi_xi` | khí độc bắt đầu lọt qua cửa sổ nứt |
+| `m2_tim_dap` | vợ ho, cựa quậy, kim truyền nước bung ra |
+| `m2_sai` | cắt mạch bị đè, gõ sai chữ mật mã, miếng băng không vừa, thả sai nước, bấm sai nước, nhập sai ngày giờ / mã bom |
+| `m2_thanh_cong` | cắm kim thành công, giải xong mật mã, nhập đúng ngày giờ |
+| `m2_mo_khoa` | mở được khóa số của hòm và tủ ngăn kéo |
+| `m2_mo_ruong` | hòm / tủ mở ra |
+| `m2_giot_mau` | vợ bắt đầu chảy máu cổ tay |
+| `m2_tim_ngung` | vợ qua đời |
+| `m2_xuyen_thoi_gian` | du hành; cuối Màn 1 bị kéo về thực tại; gỡ xong bom |
+| `m2_radar_nhieu` / `m2_radar_ping` | trúng bom (nhiễu) / dò xong, chỉ ra bom đầu tiên |
+| `m2_kim_ap_suat` | áp máy đo áp suất lên ống, kim quay |
+| `m2_van_xoay` | vặn van tắt hơi |
+| `m2_nap_bat_ra` | cạy nắp ống bằng dao |
+| `m2_no_bom` | hết giờ, bom kích hoạt lại |
+| `m2_bom_vo_hieu` | nhập đúng mã 8191 |
+
 ## Đặt tiếng riêng cho một đồ vật
 Nếu tiếng tự đoán theo tên chưa hợp, gắn component **ObjectSound** lên đồ vật đó:
 - kéo file vào ô `Clip`, hoặc gõ tên file vào ô `Sound Name`;

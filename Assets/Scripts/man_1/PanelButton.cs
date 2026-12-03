@@ -40,6 +40,9 @@ public class PanelButton : MonoBehaviour
         if (IsSelfClosing && Time.unscaledTime - enabledAt < ignoreClicksAfterEnable) return;
         AudioManager.Play(clickSound);
         if (alsoHide != null) alsoHide.SetActive(false);
-        if (target != null) target.SetActive(open);
+        if (target == null) return;
+        // mở panel (vd. tờ công thức từ trong panel bàn hóa học): đưa lên trên panel đang mở, nhưng vẫn dưới túi đồ
+        if (open) OpenZoomView.BringToFrontBelowInventory(target.transform);
+        target.SetActive(open);
     }
 }

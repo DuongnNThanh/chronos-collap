@@ -9,7 +9,7 @@ using UnityEngine.Events;
 /// - Lớp 1: Dùng Chìa khóa nhỏ (chia_khoa_nho) chọn từ túi đồ để mở ổ khóa đồng.
 /// - Lớp 2: Nhập mật mã 4 số 1-9-1-2 (soi từ đèn UV trên bức ảnh) để mở cánh tủ.
 /// </summary>
-public class CabinetCodeLock : MonoBehaviour
+public class CabinetCodeLock : MonoBehaviour, IWorldItemDropTarget
 {
     [Header("--- 1. Cấu hình 2 lớp khóa ---")]
     public string requiredKeyID = "chia_khoa_nho";
@@ -31,10 +31,13 @@ public class CabinetCodeLock : MonoBehaviour
     public GameObject closedCabinetVisual;  // Bảng mật mã
     public GameObject openedCabinetVisual;  // Tủ đã mở
     public GameObject lockInterfacePanel;
+    public SpriteRenderer roomCabinetRenderer;
+    public Sprite roomOpenedCabinetSprite;
 
     [Header("--- 5. Vật phẩm bên trong tủ thuốc ---")]
     public GameObject medicalAlcoholItem;   // Lọ cồn y tế (con_y_te)
     public GameObject emptySyringeItem;     // Ống tiêm rỗng (ong_tiem)
+    public GameObject scissorsItem;         // Cái kéo y tế (cai_keo)
     public GameObject doctorNoteItem;       // Mảnh giấy ghi chú của bác sĩ
 
     [Header("--- 6. Âm thanh ---")]
@@ -91,7 +94,7 @@ public class CabinetCodeLock : MonoBehaviour
         }
         else if (isKeyUnlocked && !isUnlocked)
         {
-            Man4DialogueUI.EnsureInstance()?.ShowImmediate("Ổ khóa chìa đã mở! Giờ cần nhập mật mã 4 số... hình như có manh mối dưới ánh đèn UV.", 0f);
+            Man4DialogueUI.EnsureInstance()?.ShowImmediate("Elias: \"Mật khẩu là mật mã 4 chữ số, hình như mang máng là năm sinh con gái mình...\"", 0f);
         }
     }
 
@@ -122,6 +125,7 @@ public class CabinetCodeLock : MonoBehaviour
             if (openedCabinetVisual != null) openedCabinetVisual.SetActive(true);
             if (medicalAlcoholItem != null) medicalAlcoholItem.SetActive(true);
             if (emptySyringeItem != null) emptySyringeItem.SetActive(true);
+            if (scissorsItem != null) scissorsItem.SetActive(true);
             if (doctorNoteItem != null) doctorNoteItem.SetActive(true);
         }
         else if (requireKeyFirst && !isKeyUnlocked && keyholeLockVisual != null)
@@ -138,6 +142,28 @@ public class CabinetCodeLock : MonoBehaviour
         }
     }
 
+    public bool OnItemDroppedFromInventory(string itemID)
+    {
+        if (!isKeyUnlocked && !isUnlocked && itemID == requiredKeyID)
+        {
+            if (InventoryManager.Instance != null && !InventoryManager.Instance.IsHoldingItem(requiredKeyID))
+            {
+                // Đảm bảo chọn đúng chìa khóa để ConsumeSelectedItem tiêu thụ chính xác
+                for (int i = 0; i < InventoryManager.Instance.slotItemIDs.Length; i++)
+                {
+                    if (InventoryManager.Instance.slotItemIDs[i] == requiredKeyID)
+                    {
+                        InventoryManager.Instance.SelectSlot(i);
+                        break;
+                    }
+                }
+            }
+            OnKeyholeClicked();
+            return true;
+        }
+        return false;
+    }
+
     public void OnKeyholeClicked()
     {
         if (isKeyUnlocked || isUnlocked) return;
@@ -149,7 +175,7 @@ public class CabinetCodeLock : MonoBehaviour
             InventoryManager.Instance.ConsumeSelectedItem();
             PlaySound(unlockSuccessSfx != null ? unlockSuccessSfx : dialTurnSfx);
             RefreshVisualState();
-            Man4DialogueUI.EnsureInstance()?.ShowImmediate("Cạch! Ổ khóa chìa đã mở. Bây giờ hãy nhập mật mã 4 số (1912) để mở tủ thuốc.", 0f);
+            Man4DialogueUI.EnsureInstance()?.ShowImmediate("Elias: \"Cạch! Ổ khóa đồng mở rồi. Mật khẩu là mật mã 4 chữ số, hình như mang máng là năm sinh con gái mình...\"", 0f);
         }
         else
         {
@@ -166,8 +192,10 @@ public class CabinetCodeLock : MonoBehaviour
         Transform closeTr = panel.Find("Btn_Close") ?? panel.Find("Btn_Close_X");
         if (closeTr != null)
         {
+            RectTransform panelRt = panel.GetComponent<RectTransform>();
+            bool panelAlreadyClearsInventory = panelRt != null && panelRt.offsetMax.x <= -190f;
             RectTransform rt = closeTr.GetComponent<RectTransform>();
-            if (rt != null && rt.anchoredPosition.x > -180f)
+            if (rt != null && !panelAlreadyClearsInventory && rt.anchoredPosition.x > -180f)
             {
                 rt.anchoredPosition = new Vector2(-230f, -35f);
             }
@@ -237,7 +265,14 @@ public class CabinetCodeLock : MonoBehaviour
         PlaySound(unlockSuccessSfx);
         RefreshVisualState();
 
-        Man4DialogueUI.EnsureInstance()?.ShowImmediate("Mật mã chính xác! Bên trong có Cồn y tế, Ống tiêm rỗng và một mảnh ghi chú.", 0f);
+        // Đổi hình chiếc tủ ngoài tường phòng giữa sang tủ đã mở (cai_tu_mo.png)
+        if (roomCabinetRenderer != null && roomOpenedCabinetSprite != null)
+        {
+            roomCabinetRenderer.sprite = roomOpenedCabinetSprite;
+            roomCabinetRenderer.transform.localScale = new Vector3(1.38f, 1.38f, 1f);
+        }
+
+        Man4DialogueUI.EnsureInstance()?.ShowImmediate("Mật mã chính xác! Bên trong tủ thuốc có Cồn y tế, Ống tiêm rỗng, một Cái kéo và mảnh giấy ghi chú.", 0f);
         onCabinetUnlocked?.Invoke();
     }
 

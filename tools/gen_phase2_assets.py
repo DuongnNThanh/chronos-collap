@@ -157,7 +157,10 @@ def tube(blood_fraction=0.0):
     return finish(im, W, H)
 
 
-def flask(oil=False):
+BLOOD_JAR, BLOOD_JAR_D, BLOOD_JAR_L = (196, 10, 18, 255), (120, 4, 10, 255), (236, 58, 58, 255)   # do dam, ro rang cho lo mau
+
+
+def flask(oil=False, blood=False):
     W, H = 200, 250
     im = canvas(W, H); d = ImageDraw.Draw(im)
     neck = [(82, 44), (118, 44), (118, 100), (82, 100)]
@@ -169,6 +172,12 @@ def flask(oil=False):
     glass = Image.new("RGBA", im.size, (0, 0, 0, 0)); g = ImageDraw.Draw(glass)
     fill(g, neck, GLASS_T, 0.3); fill(g, body, GLASS_T, 0.4)
     im.alpha_composite(glass); d = ImageDraw.Draw(im)
+    if blood:
+        # mau ve SAU lop kinh de giu mau do dam (khong bi kinh lam nhat), day gan 3/4 lo
+        liq = [(48, 134), (152, 134), (161, 168), (163, 192), (146, 226), (100, 238), (54, 226), (37, 192), (39, 168)]
+        fill(d, liq, BLOOD_JAR, 0.4)
+        fill(d, [(37, 196), (163, 196), (146, 226), (100, 238), (54, 226)], BLOOD_JAR_D, 0.4)
+        fill(d, [(48, 134), (152, 134), (155, 146), (45, 146)], BLOOD_JAR_L, 0.3)
     ink(d, [(82, 100), (82, 44), (118, 44), (118, 100)], 4, closed=False, amp=0.4)
     ink(d, [(82, 98), (42, 140), (36, 190), (54, 226), (100, 238), (146, 226), (164, 190), (158, 140), (118, 98)], 4, closed=False, amp=0.6)
     cork = [(78, 22), (122, 22), (118, 48), (82, 48)]
@@ -234,9 +243,9 @@ def darkness():
 def items():
     save("phong_trai_toi", darkness())
     save("dao_mo", pad(grunge(weather(scalpel(), 2, 2, seed=41), ao=0.15, grain=0.06, seed=41), 10))
-    save("ong_thuy_tinh", pad(grunge(weather(tube(0.0), 1, 1, seed=42), ao=0.1, grain=0.05, seed=42), 10))
-    save("ong_mau", pad(grunge(weather(tube(0.8), 1, 1, seed=43), ao=0.1, grain=0.05, seed=43), 10))
+    # (da bo ong thuy tinh / ong mau: mau va dau den deu hung bang cung mot lo)
     save("binh_rong", pad(grunge(weather(flask(False), 2, 2, seed=44), ao=0.12, grain=0.05, seed=44), 10))
+    save("binh_mau", pad(grunge(weather(flask(blood=True), 2, 2, seed=47), ao=0.12, grain=0.05, seed=47), 10))
     save("binh_dau_den", pad(grunge(weather(flask(True), 2, 2, seed=45), ao=0.12, grain=0.05, seed=45), 10))
     save("dau_den_day", liquid(178, 465))
     save("dau_den_ong", liquid(70, 360))
@@ -276,7 +285,18 @@ def _solve(g, rng=None, limit=1):
     return n
 
 
-def make_sudoku(seed=1914, target_blanks=44):
+# Vi du cho nguoi chua choi Sudoku (ND yeu cau 2026-12-01): mot HANG, mot COT va mot O 3x3 hien du 9 so, khong bao gio de trong
+FULL_ROW, FULL_COL, FULL_BOX = 0, 0, (3, 3)           # hang tren cung, cot trai cung, o 3x3 chinh giua (tach rieng hang/cot)
+CODE_NEED = {1: 3, 4: 2, 2: 1, 8: 1, 6: 1, 9: 1}      # chuoi 10:40 28/06/1914 can bao nhieu o trong chua moi chu so
+
+
+def keep_cells():
+    k = set((FULL_ROW, c) for c in range(9)) | set((r, FULL_COL) for r in range(9))
+    k |= set((FULL_BOX[0] + i, FULL_BOX[1] + j) for i in range(3) for j in range(3))
+    return k
+
+
+def make_sudoku(seed=1914, target_blanks=44, keep=frozenset()):
     rng = random.Random(seed)
     sol = [[0] * 9 for _ in range(9)]
     # sinh luoi day: dien ngau nhien roi giai
@@ -295,7 +315,7 @@ def make_sudoku(seed=1914, target_blanks=44):
         return True
     assert fill_full(g)
     sol = [row[:] for row in g]
-    cells = [(r, c) for r in range(9) for c in range(9)]; rng.shuffle(cells)
+    cells = [(r, c) for r in range(9) for c in range(9) if (r, c) not in keep]; rng.shuffle(cells)
     puz = [row[:] for row in sol]; blanks = 0
     for (r, c) in cells:
         if blanks >= target_blanks: break
@@ -306,8 +326,24 @@ def make_sudoku(seed=1914, target_blanks=44):
     return puz, sol, blanks
 
 
+def code_ok(puz, sol):
+    have = {}
+    for r in range(9):
+        for c in range(9):
+            if puz[r][c] == 0: have[sol[r][c]] = have.get(sol[r][c], 0) + 1
+    return all(have.get(d, 0) >= n for d, n in CODE_NEED.items())
+
+
 def write_sudoku():
-    puz, sol, blanks = make_sudoku()
+    keep = frozenset(keep_cells())
+    best = None
+    for seed in range(1914, 1914 + 400):           # thu nhieu luoi, lay bai nhieu o trong nhat ma van du chu so cho chuoi ma
+        puz, sol, blanks = make_sudoku(seed, 44, keep)
+        if code_ok(puz, sol) and (best is None or blanks > best[2]): best = (puz, sol, blanks)
+        if best and best[2] >= 44: break
+    puz, sol, blanks = best
+    assert all(puz[r][c] != 0 for (r, c) in keep)
+    t = [row[:] for row in puz]; assert _solve(t, None, 2) == 1
     flat = lambda m: ", ".join(str(v) for row in m for v in row)
     cs = '''// SINH TU DONG boi tools/gen_phase2_assets.py - dung sua tay. Sudoku 9x9 (0 = o trong), nghiem duy nhat, %d o trong.
 public static class SudokuData

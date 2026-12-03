@@ -167,10 +167,14 @@ public class FeverPuzzleManager : MonoBehaviour
         JarPlaced = true;
         Play(sfxPlaceJar);
         onJarPlaced?.Invoke();
-        gameObject.SetActive(true);
+        Open();
     }
 
-    public void Open() { gameObject.SetActive(true); }
+    public void Open()
+    {
+        OpenZoomView.BringToFrontBelowInventory(transform);       // trên các panel khác, dưới túi đồ
+        gameObject.SetActive(true);
+    }
 
     // =========================================================== ĐIỀU KHIỂN
     /// <summary>direction &gt; 0: nút tăng (+stepUp); direction &lt; 0: nút giảm (-stepDown).</summary>

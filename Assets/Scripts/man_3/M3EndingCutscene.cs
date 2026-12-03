@@ -52,6 +52,7 @@ public class M3EndingCutscene : MonoBehaviour
 
     [Header("Kết thúc")]
     public bool loadNextLevel = true;
+    public string nextSceneName = "Man_4";
 
     private bool played;
 
@@ -149,13 +150,17 @@ public class M3EndingCutscene : MonoBehaviour
         if (fader != null) yield return fader.FadeTo(1f, 2.5f);
         yield return new WaitForSeconds(1f);
 
-        if (loadNextLevel && GameManager.Instance != null)
+        if (loadNextLevel)
         {
-            GameManager.Instance.CompleteCurrentLevel();
+            // Lưu tiến độ: mở khóa Màn 4, rồi sang thẳng Màn 4 (không phụ thuộc vị trí trong danh sách của GameManager)
+            if (PlayerPrefs.GetInt("UnlockedLevel", 1) < 4) { PlayerPrefs.SetInt("UnlockedLevel", 4); PlayerPrefs.Save(); }
+            Debug.Log("[Màn 3] Hoàn thành – chuyển sang " + nextSceneName);
+            if (GameManager.Instance != null) GameManager.Instance.LoadLevel(nextSceneName);
+            else UnityEngine.SceneManagement.SceneManager.LoadScene(nextSceneName);
         }
         else
         {
-            Debug.Log("[Màn 3] Hoàn thành – không có GameManager hoặc loadNextLevel = false.");
+            Debug.Log("[Màn 3] Hoàn thành – loadNextLevel = false.");
         }
     }
 

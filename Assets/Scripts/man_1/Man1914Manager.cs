@@ -319,8 +319,8 @@ public class Man1914Manager : MonoBehaviour
     }
 
     /// <summary>Theo dõi việc bấm đồng hồ TRONG TÚI ĐỒ (chọn ô đồ): CHỈ khi đồng hồ còn hỏng mới mở màn sửa.
-    /// Đã sửa xong (đồng hồ đang chạy): bấm ô đồ chỉ chọn/phóng to như mọi món đồ khác, không mở mặt đồng hồ nữa;
-    /// trả đồng hồ bằng cách đang cầm nó rồi bấm vào tên sát thủ (xem OnAssassin).</summary>
+    /// Đã sửa xong (đã lắp bánh răng rơi ra - xem WatchRepairPanel.OnDisable): bấm ô đồ chỉ chọn/phát sáng như mọi món đồ khác,
+    /// không mở mặt đồng hồ nữa; trả đồng hồ bằng cách đang cầm nó rồi bấm vào tên sát thủ (xem OnAssassin). ND chốt lại 2026-12-01.</summary>
     private void Update()
     {
         if (stage != Stage.Picked) return;
@@ -607,6 +607,8 @@ public class Man1914Manager : MonoBehaviour
         Speak(Tall, "Nói với Richter... hòa bình... Không phải sự yếu hèn... Nếu tôi chết... con quái vật trong nó... sẽ nuốt chửng cả thế giới.", 9.5f);
         yield return new WaitForSeconds(10.5f);
         Say("Quá khứ đã bị thay đổi. Mình đang bị kéo về thực tại...", 4f);
+        AudioManager.Play("m2_xuyen_thoi_gian|xuyen_thoi_gian|thanh_cong");      // tiếng bị kéo về thực tại (sang Màn 2)
+        AudioManager.DuckMusic(0.2f, 4f);
         for (float e = 0f; e < 3.2f; e += Time.deltaTime)
         {
             SetWhite(Mathf.SmoothStep(0f, 1f, e / 3.2f));

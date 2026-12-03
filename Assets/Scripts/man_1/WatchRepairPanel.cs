@@ -72,7 +72,19 @@ public class WatchRepairPanel : MonoBehaviour
         if (stage == Stage.Inspect) StartCoroutine(InspectRoutine());
     }
 
-    private void OnDisable() { StopAllCoroutines(); busy = false; }
+    private void OnDisable()
+    {
+        StopAllCoroutines();
+        busy = false;
+        // Đã lắp bánh răng rơi ra = đồng hồ đã sửa xong (ND chốt 2026-12-01). Thoát panel lúc này (chưa kịp vặn kim về 10:44)
+        // thì vẫn tính là xong: không mở lại panel được nữa, bấm đồng hồ trong túi chỉ chọn như đồ thường, rồi trả cho tên sát thủ.
+        if (hubPlaced && stage != Stage.Done)
+        {
+            stage = Stage.Done;
+            spinning = false;
+            if (manager != null && manager.isActiveAndEnabled) manager.OnWatchRepaired();
+        }
+    }
 
     // ===================================================================== HIỂN THỊ
     private void ApplyLayout()

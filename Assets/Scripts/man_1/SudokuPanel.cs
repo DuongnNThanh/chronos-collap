@@ -57,7 +57,11 @@ public class SudokuPanel : MonoBehaviour
     private List<int> unknown;
     private bool[] revealed;
 
-    public void Open() { gameObject.SetActive(true); }
+    public void Open()
+    {
+        OpenZoomView.BringToFrontBelowInventory(transform);       // trên các panel khác, dưới túi đồ
+        gameObject.SetActive(true);
+    }
     public void Close() { gameObject.SetActive(false); }
 
     private void OnEnable()

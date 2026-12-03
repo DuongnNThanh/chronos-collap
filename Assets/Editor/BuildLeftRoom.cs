@@ -22,7 +22,7 @@ public static class BuildLeftRoom
     private static readonly string[] SpriteNames =
     {
         "man_trai", "ken_1_kin", "ken_2_nut", "ken_3_buom", "ken_4_roi", "canh_tay_gio", "canh_tay_zoom", "canh_tay_mach", "ban_dieu_kien",
-        "dao_mo", "ong_thuy_tinh", "ong_mau", "binh_rong", "binh_dau_den", "dau_den_day", "dau_den_ong", "fx_giot", "mau_vung",
+        "dao_mo", "binh_rong", "binh_mau", "binh_dau_den", "dau_den_day", "dau_den_ong", "fx_giot", "mau_vung",
         "btn_kich_hoat", "hotspot_rect", "hotspot_circle", "phong_trai_toi",
     };
 
@@ -56,9 +56,13 @@ public static class BuildLeftRoom
             return;
         }
 
+        // sao lưu scene trước khi xóa/dựng lại phòng trái (SceneBackups/<tên scene>/)
+        string scenePath = EditorSceneManager.GetActiveScene().path;
+        if (!string.IsNullOrEmpty(scenePath)) SceneLayoutKeeper.Backup(scenePath, "truoc_build_phong_trai");
+
         foreach (string n in new[] { "phong_trai_bg", "ArmZoom_Panel", "Sudoku_Panel", "RaisedArm", "TimeTravel_Overlay" }) DestroyAll(n);
 
-        // ---------- nền phòng trái: giống phòng chính (không phóng, thấy trọn sàn nhà vì dao mổ/ống/bình nằm trên sàn) ----------
+        // ---------- nền phòng trái: giống phòng chính (không phóng, thấy trọn sàn nhà vì dao mổ/lọ nằm trên sàn) ----------
         // Muốn cận hơn như phòng phải: đổi thành localPosition (-1.23, -0.386, 0) + localScale 1.2 (nhưng khi đó phần sàn bị cắt, phải dời vật nhặt lên).
         GameObject bg = new GameObject("phong_trai_bg");
         bg.transform.SetParent(roomLeft.transform, false);
@@ -75,6 +79,7 @@ public static class BuildLeftRoom
         audio.playOnAwake = false;
         mgr.sfxSource = audio;
         mgr.dropSprite = Spr("fx_giot");
+        mgr.emptyFlaskSprite = Spr("binh_rong");
         mgr.oilFlaskSprite = Spr("binh_dau_den");
         mgr.nextSceneName = "Man_1_1914";                        // Phase 3: dựng bằng menu "Chronos/Man 1/Build Man 1914 (Phase 3)"
 
@@ -231,12 +236,13 @@ public static class BuildLeftRoom
         return col;
     }
 
-    // =====================================================================  VẬT NHẶT ĐƯỢC TRÊN SÀN: dao mổ, ống thủy tinh, bình rỗng
+    // =====================================================================  VẬT NHẶT ĐƯỢC TRÊN SÀN: dao mổ, lọ rỗng
+    // Cả hai nằm trên sàn BÊN PHẢI (trước/cạnh cỗ máy): cánh tay giơ lên ở đáy màn hình bên trái sẽ không che mất.
+    // Một chiếc lọ dùng cho cả máu lẫn dầu đen (đã bỏ ống thủy tinh).
     private static void BuildPickups(Transform bg)
     {
-        locked.Add(MakePickup(bg, "nhat_dao_mo", "dao_mo", "dao_mo", new Vector2(380f, 1440f), 1.0f));
-        locked.Add(MakePickup(bg, "nhat_ong_thuy_tinh", "ong_thuy_tinh", "ong_thuy_tinh", new Vector2(640f, 1465f), 1.0f));
-        locked.Add(MakePickup(bg, "nhat_binh_rong", "binh_rong", "binh_rong", new Vector2(2250f, 1430f), 0.85f));
+        locked.Add(MakePickup(bg, "nhat_dao_mo", "dao_mo", "dao_mo", new Vector2(2195f, 1482f), 1.0f));
+        locked.Add(MakePickup(bg, "nhat_binh_rong", "binh_rong", "binh_rong", new Vector2(2420f, 1430f), 0.85f));
     }
 
     private static Collider2D MakePickup(Transform bg, string name, string itemId, string spriteName, Vector2 px, float scale)
@@ -285,7 +291,7 @@ public static class BuildLeftRoom
         bg.sprite = Spr("canh_tay_zoom");
         var azp = panel.AddComponent<ArmZoomPanel>();
         azp.manager = mgr;
-        azp.bloodTubeSprite = Spr("ong_mau");
+        azp.bloodFlaskSprite = Spr("binh_mau");
         var audio = panel.AddComponent<AudioSource>(); audio.playOnAwake = false; azp.sfxSource = audio;
         mgr.armZoom = azp;
 

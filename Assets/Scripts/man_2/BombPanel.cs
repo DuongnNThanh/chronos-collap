@@ -7,14 +7,14 @@ using UnityEngine.UI;
 
 /// <summary>Quả bom C4 (Phase 3, câu đố 3). Bấm nút GỠ -> màn nhập mã 4 số (4 dấu gạch dưới) + đồng hồ đếm ngược.
 /// Cầm LỌ TRO CỐT bấm vào một phím: tro bám lên phím, hiện dấu vân tay ở phím 1 (hai lớp chồng), 8, 9 -> mã gồm 1,1,8,9 (12 cách xếp), đúng là 8191.
-/// Nhập sai thì đồng hồ chạy nhanh hơn (mất 60 giây); hết giờ thì thất bại, làm lại.</summary>
+/// Nhập sai thì đồng hồ chạy nhanh hơn (mất 15 giây); hết giờ thì bom nổ và vẫn sang màn sau.</summary>
 public class BombPanel : MonoBehaviour
 {
     public Man2Manager manager;
     public string urnID = "lo_tro_cot";
     public string code = "8191";
     public float startSeconds = 300f;
-    public float penaltySeconds = 60f;
+    private const float penaltySeconds = 15f;                      // nhập sai trừ 15 giây (const: không lấy giá trị 60 cũ đã lưu trong scene)
     public Sprite ashSprite, print1Sprite, print2Sprite;
     [Tooltip("Khung màn hình nhỏ và khung bàn phím trên ảnh nền (px): x0,y0,x1,y1 - builder gán từ Man2Layout")]
     public Vector4 screenPx = new Vector4(1780f, 220f, 2500f, 480f);

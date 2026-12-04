@@ -82,6 +82,6 @@ Các panel dựng giao diện bằng code lúc mở lần đầu (như `SudokuPa
 - Băng gạc: vết thương chia 5 ô (2 tứ giác, 2 tam giác, 1 ngũ giác) + 2 miếng nhiễu.
 - Mã Caesar: `CipherPanel.Plain` (câu rút ngắn 87 chữ cái, kiểu cryptogram); mã do code sinh.
 - Bản đồ: 11 nước (Bồ Đào Nha, Tây Ban Nha, Pháp, Anh, Đức, Ý, Áo-Hung, Nga, Na Uy, Thụy Điển, Ottoman) theo vùng liền nhau; Ireland và Balkan để trống.
-- Dò mìn 8x8, 9 bom; quả bom đầu tiên = quả nằm xa nhất về bên phải. Bom C4: 300 s, sai mã mất 60 s, hết giờ thì bom nổ (trắng xóa) và vẫn sang Màn 3, không phải chơi lại; gỡ đúng cũng sang Màn 3.
+- Dò mìn 8x8, 9 bom; quả bom đầu tiên = quả nằm xa nhất về bên phải. Bom C4: 300 s, sai mã mất 15 s, hết giờ thì bom nổ (trắng xóa) và vẫn sang Màn 3, không phải chơi lại; gỡ đúng cũng sang Màn 3.
 - Ống có bom = ống trụ có nắp (`bombPipe = 2`), van đúng = van bên phải (`bombValve = 2`).
 - Thiếu rada hoặc máy đo áp suất lúc du hành → không đi được (thay cho "quay về màn trước").

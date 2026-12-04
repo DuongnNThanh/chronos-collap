@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 /// <summary>Panel băng vết thương ở cổ tay vợ (Phase 2, câu đố 2), kiểu GHÉP HÌNH. Nền là ảnh cánh tay đã rách (canh_tay_rach); vết thương hình quả cà
 /// được chia sẵn thành 7 mảnh cong khác nhau (vẽ mờ đường ranh). Ở khay có 7 miếng băng gạc đúng hình cùng 2 miếng nhiễu (không vừa chỗ nào), tất cả
-/// bị xoay lộn xộn. Kéo từng miếng vào vết thương (chuột trái), XOAY bằng chuột phải (+30 độ) hoặc con lăn; đặt đúng chỗ và đúng góc thì miếng
+/// bị xoay lộn xộn. Kéo từng miếng vào vết thương (chuột trái), XOAY bằng bấm nhanh chuột trái lên miếng (+30 độ mỗi lần); đặt đúng chỗ và đúng góc thì miếng
 /// hút khít vào. Dán đủ 7 miếng -> Man2Manager.OnWoundBandaged. Không có chữ.
 /// Dữ liệu mảnh/ảnh: Man2GauzeData (sinh tự động bởi tools/gen_man2_assets.py).</summary>
 public class GauzePanel : MonoBehaviour
@@ -193,19 +193,14 @@ public class GauzePanel : MonoBehaviour
     }
 }
 
-/// <summary>Xoay một miếng băng: bấm chuột phải hoặc lăn con lăn chuột khi con trỏ đang ở trên miếng.</summary>
-public class GauzeRotate : MonoBehaviour, IPointerClickHandler, IScrollHandler
+/// <summary>Xoay một miếng băng: bấm chuột TRÁI (một cú bấm nhanh, không kéo) lên miếng. Nhấn giữ rồi kéo thì là di chuyển miếng
+/// (EventSystem không gửi sự kiện bấm khi chuột đã kéo quá ngưỡng), nên hai thao tác không lẫn nhau.</summary>
+public class GauzeRotate : MonoBehaviour, IPointerClickHandler
 {
     public System.Action<int> onRotate;
 
     public void OnPointerClick(PointerEventData e)
     {
-        if (e.button == PointerEventData.InputButton.Right && onRotate != null) onRotate(1);
-    }
-
-    public void OnScroll(PointerEventData e)
-    {
-        if (onRotate == null || Mathf.Abs(e.scrollDelta.y) < 0.01f) return;
-        onRotate(e.scrollDelta.y > 0f ? 1 : -1);
+        if (e.button == PointerEventData.InputButton.Left && onRotate != null) onRotate(1);
     }
 }

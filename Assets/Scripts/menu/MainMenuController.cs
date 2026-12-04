@@ -11,7 +11,7 @@ using UnityEngine.UI;
 /// </summary>
 public class MainMenuController : MonoBehaviour
 {
-    private static readonly string[] LevelScenes = { "Man_1", "Man_2", "Man_3", "Man_4", "Man_5" };
+    private static readonly string[] LevelScenes = { "Man_1_Chem", "Man_2", "Man_3", "Man_4", "Man_5" };
     private static readonly string[] LevelSubtitles = { "Sarajevo, 1914", "Boong-ke, 1918", "Nghịch lý quyền lực", "Phòng thí nghiệm", "Sắp ra mắt" };
     private const string PrefUnlockAll = "menu_unlock_all";
     private const int ComingSoonLevel = 5;                          // Màn 5 chưa có nội dung

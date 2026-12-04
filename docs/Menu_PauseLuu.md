@@ -12,6 +12,6 @@
 
 **Ảnh:** `Assets/Resources/Menu/menu_nen.png` (nền, đã xóa logo Gemini), `thumb_1/2/4.png` (ảnh nhỏ thẻ màn). Màn 3 chưa có ảnh nhỏ (thẻ chỉ có nền tối).
 
-**Màn mở khóa:** PlayerPrefs `UnlockedLevel` (Màn 1 ghi 2, Màn 2 ghi 3, Màn 3 ghi 4). Menu cho vào lại màn đã qua.
+**Màn mở khóa:** PlayerPrefs `UnlockedLevel` (Màn 1 ghi 2, Màn 2 ghi 3, Màn 3 ghi 4. Thẻ Màn 1 tải scene `Man_1_Chem` (chuỗi Màn 1: Man_1_Chem → Man_1_1914 → Man_2)). Menu cho vào lại màn đã qua.
 
 **Mức đơn giản:** chỉ nhớ màn + phase; túi đồ không lưu. Các màn khác resume về đầu scene. Muốn màn nào có phase giữa scene thì làm như `Man2Manager.Save.cs` (gọi `SaveManager.Mark(scene, phase)` + `ConsumeResumePhase` ở Start).

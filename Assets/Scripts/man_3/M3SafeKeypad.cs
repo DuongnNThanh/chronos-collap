@@ -42,6 +42,7 @@ public class M3SafeKeypad : MonoBehaviour
     [TextArea] public string openLine = "2-8-6-1-4... 28 tháng 6 năm 1914. Ngày Thái tử lẽ ra đã chết. Cửa két mở ra...";
 
     public UnityEvent onUnlocked = new UnityEvent();
+    public UnityEvent onUnlockedWithoutMistakes = new UnityEvent(); // thành tựu: mở két ngay lần đầu
 
     private string input = "";
     private bool unlocked;
@@ -167,5 +168,6 @@ public class M3SafeKeypad : MonoBehaviour
         M3Dialogue.Say(openLine);
         busy = false;
         onUnlocked?.Invoke();
+        if (wrongCount == 0) onUnlockedWithoutMistakes?.Invoke();
     }
 }

@@ -50,6 +50,12 @@ public class M3EndingCutscene : MonoBehaviour
     [TextArea] public string afterShotLine = "Ai... ai vừa nổ súng? Thứ gì vừa chui vào khe nứt kia?!";
     public string brotherSpeaker = "Em trai";
 
+    [Header("Kết thúc phụ: đã đọc nhật ký của em trai")]
+    public string secretFlag = "diary_read";
+    [TextArea] public string secretBrotherLine = "Anh... Elias...? Là anh thật sao... Em đã đợi anh... rất lâu rồi...";
+    [TextArea] public string secretEliasLine = "Anh xin lỗi... Anh đã đến quá muộn – ở mọi dòng thời gian.";
+    public UnityEngine.Events.UnityEvent onSecretEnding = new UnityEngine.Events.UnityEvent();
+
     [Header("Kết thúc")]
     public bool loadNextLevel = true;
     public string nextSceneName = "Man_4";
@@ -126,6 +132,17 @@ public class M3EndingCutscene : MonoBehaviour
 
         // 6. Em trai gục xuống
         if (brother != null) yield return Fall(brother.transform, 0.5f);
+
+        // 6b. Kết thúc phụ: người chơi đã đọc hết nhật ký -> lời trăng trối của em trai
+        if (M3Journal.Instance != null && M3Journal.Instance.IsDone(secretFlag))
+        {
+            yield return new WaitForSeconds(0.8f);
+            M3Dialogue.Say(brotherSpeaker, secretBrotherLine);
+            yield return new WaitForSeconds(5f);
+            M3Dialogue.Say(secretEliasLine);
+            yield return new WaitForSeconds(4.5f);
+            onSecretEnding?.Invoke();
+        }
         if (windowShadow != null) windowShadow.SetActive(false);
         yield return new WaitForSeconds(0.6f);
 

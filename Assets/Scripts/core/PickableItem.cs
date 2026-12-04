@@ -29,12 +29,22 @@ public class PickableItem : MonoBehaviour, IPointerClickHandler
         Collect();
     }
 
+    [Header("Âm thanh khi nhặt (tùy chọn)")]
+    public AudioClip pickupSfx;
+
     private void Collect()
     {
         if (InventoryManager.Instance == null) return;
 
+        // Tiếng nhặt riêng (tùy chọn). Túi đồ phát tiếng này thay cho tiếng nhặt mặc định -> mỗi lần nhặt chỉ kêu 1 lần.
+        AudioClip clip = pickupSfx;
+        if (clip == null && gameObject.scene.name == "Man_4")
+        {
+            clip = Resources.Load<AudioClip>("SFX/ui_click");
+        }
+
         // Gửi vật phẩm vào ô trống đầu tiên trong hàng đợi Inventory
-        bool isAdded = InventoryManager.Instance.AddItem(itemIcon, itemID);
+        bool isAdded = InventoryManager.Instance.AddItem(itemIcon, itemID, clip);
 
         if (isAdded)
         {

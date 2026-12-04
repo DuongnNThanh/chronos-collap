@@ -112,3 +112,12 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Ban sao luu scene do tool dung scene tu tao (Assets/Editor/SceneLayoutKeeper.cs)
+/SceneBackups/
+
+# Cai dat rieng cua VS Code, cache Python, anh xem thu cua tool ve sprite
+.vscode/
+__pycache__/
+*.pyc
+/tools/preview/

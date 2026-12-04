@@ -40,8 +40,7 @@ public partial class Man2Manager
     partial void ClickMachine()
     {
         if (Traveled) return;
-        if (!WifeDead) { return; }
-        if (machinePanel != null) machinePanel.Open();
+        if (machinePanel != null) machinePanel.Open();            // mở panel được bất cứ lúc nào; du hành vẫn cần đủ rada, máy đo áp suất, lọ tro cốt (TryTravel)
     }
 
     /// <summary>TimeMachinePanel gọi khi người chơi chọn nước Pháp. Trả true nếu du hành được.</summary>

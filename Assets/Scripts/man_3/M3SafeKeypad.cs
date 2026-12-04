@@ -41,6 +41,11 @@ public class M3SafeKeypad : MonoBehaviour
     public int wrongsBeforeHint = 2;
     [TextArea] public string openLine = "2-8-6-1-4... 28 tháng 6 năm 1914. Ngày Thái tử lẽ ra đã chết. Cửa két mở ra...";
 
+    [Header("Âm thanh")]
+    public string keySound = "m3_phim_ket|ui_click";
+    public string wrongSound = "m3_ket_sai|m3_sai";
+    public string openSound = "m3_ket_mo|mo_khoa";
+
     public UnityEvent onUnlocked = new UnityEvent();
     public UnityEvent onUnlockedWithoutMistakes = new UnityEvent(); // thành tựu: mở két ngay lần đầu
 
@@ -100,12 +105,14 @@ public class M3SafeKeypad : MonoBehaviour
     {
         if (unlocked || busy || input.Length >= correctCode.Length) return;
         input += digit.ToString();
+        M3Sound.Play(keySound, 0.7f);
         RefreshDisplay();
     }
 
     public void Clear()
     {
         if (busy) return;
+        if (input.Length > 0) M3Sound.Play(keySound, 0.5f);
         input = "";
         RefreshDisplay();
     }
@@ -134,6 +141,7 @@ public class M3SafeKeypad : MonoBehaviour
     {
         busy = true;
         wrongCount++;
+        M3Sound.Play(wrongSound);
         display.color = wrongColor;
         string line = wrongLine;
         if (hintLines != null && hintLines.Length > 0 && wrongsBeforeHint > 0 && wrongCount % wrongsBeforeHint == 0)
@@ -160,6 +168,7 @@ public class M3SafeKeypad : MonoBehaviour
     {
         busy = true;
         unlocked = true;
+        M3Sound.Play(openSound);
         display.color = rightColor;
         yield return new WaitForSeconds(0.9f);
 

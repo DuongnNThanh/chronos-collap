@@ -82,7 +82,23 @@ public class PauseMenu : MonoBehaviour
         var dim = MenuUi.Box(canvas.transform, "Dim", new Color(0f, 0f, 0f, 0.62f), true);
         MenuUi.Stretch(dim.rectTransform);
         panel = dim.gameObject;
-        var card = MenuUi.Box(panel.transform, "Card", new Color(0.07f, 0.06f, 0.05f, 0.96f), true);
+
+        // Ảnh nền của menu chính phía sau thẻ (phủ kín, không méo), phủ thêm lớp tối để thẻ nổi rõ
+        var bgTex = Resources.Load<Texture2D>("Menu/menu_nen");
+        if (bgTex != null)
+        {
+            var bgGo = MenuUi.New("MenuBackground", panel.transform);
+            MenuUi.Stretch((RectTransform)bgGo.transform);
+            var raw = bgGo.AddComponent<RawImage>();
+            raw.texture = bgTex; raw.raycastTarget = false;
+            var fit = bgGo.AddComponent<AspectRatioFitter>();
+            fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fit.aspectRatio = (float)bgTex.width / bgTex.height;
+            var shade = MenuUi.Box(panel.transform, "MenuShade", new Color(0f, 0f, 0f, 0.4f));
+            MenuUi.Stretch(shade.rectTransform);
+        }
+
+        var card =MenuUi.Box(panel.transform, "Card", new Color(0.07f, 0.06f, 0.05f, 0.96f), true);
         MenuUi.Place(card.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(860f, 720f), Vector2.zero);
         var ol = card.gameObject.AddComponent<Outline>();
         ol.effectColor = new Color(MenuUi.Gold.r, MenuUi.Gold.g, MenuUi.Gold.b, 0.7f); ol.effectDistance = new Vector2(3f, -3f);

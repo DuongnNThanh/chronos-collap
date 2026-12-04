@@ -12,6 +12,12 @@ public class M3BloodNumerals : MonoBehaviour
     public SpriteRenderer dropTemplate;   // giọt máu mẫu (ẩn), được nhân bản cho mỗi ký hiệu
 
     public float twitchSeconds = 1.5f;
+
+    [Header("Âm thanh")]
+    public string twitchSound = "m3_mat_co_giat";
+    public string heartSound = "m3_tim_dap|m2_tim_dap";
+    public string dropSound = "m3_giot_mau|m2_giot_mau";
+    public string closeSound = "m3_mat_chop";
     public float dropFallTime = 0.5f;
     public float numeralFadeTime = 0.6f;
     public float delayBetween = 0.6f;
@@ -42,6 +48,9 @@ public class M3BloodNumerals : MonoBehaviour
     private IEnumerator Run()
     {
         M3Dialogue.Say(startLine);
+        M3Sound.Play(twitchSound);
+        M3Sound.Play(heartSound, 0.8f);
+        M3Sound.Duck(0.35f, twitchSeconds + numerals.Length * 1.2f);
         if (eye != null) eye.Twitch(twitchSeconds);
         yield return new WaitForSeconds(twitchSeconds);
 
@@ -52,6 +61,7 @@ public class M3BloodNumerals : MonoBehaviour
             if (dropTemplate != null && eye != null)
             {
                 yield return FallDrop(eye.transform.position, numeral.transform.position);
+                M3Sound.Play(dropSound, 0.9f);
             }
 
             for (float t = 0f; t < numeralFadeTime; t += Time.deltaTime)
@@ -64,6 +74,7 @@ public class M3BloodNumerals : MonoBehaviour
         }
 
         if (eye != null) eye.CloseForever();
+        M3Sound.Play(closeSound);
         yield return new WaitForSeconds(1f);
 
         M3Dialogue.Say(endLine);

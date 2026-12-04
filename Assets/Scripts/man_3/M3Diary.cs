@@ -22,6 +22,7 @@ public class M3Diary : MonoBehaviour
     }
 
     public Page[] pages;
+    public string flipSound = "m3_lat_trang|cham_giay";
     public UnityEvent onFinished = new UnityEvent();
 
     private int index;
@@ -36,6 +37,7 @@ public class M3Diary : MonoBehaviour
     public void Open()
     {
         if (panelRoot != null) panelRoot.SetActive(true);
+        M3Sound.Play(flipSound);
         Refresh();
     }
 
@@ -48,6 +50,7 @@ public class M3Diary : MonoBehaviour
     {
         if (pages == null || index >= pages.Length - 1) return;
         index++;
+        M3Sound.Play(flipSound);
         Refresh();
     }
 
@@ -55,6 +58,7 @@ public class M3Diary : MonoBehaviour
     {
         if (index <= 0) return;
         index--;
+        M3Sound.Play(flipSound);
         Refresh();
     }
 

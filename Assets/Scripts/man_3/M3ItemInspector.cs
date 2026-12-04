@@ -44,11 +44,13 @@ public class M3ItemInspector : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
-    private IEnumerator Start()
+    private int hookedSlotCount = -1;
+
+    // Túi đồ của core có thể tự mở rộng thêm ô khi đầy (ExpandCapacity) -> kiểm tra và gắn hook cho ô mới
+    private void Update()
     {
-        yield return null; // chờ InventoryManager khởi tạo
         InventoryManager inv = InventoryManager.Instance;
-        if (inv == null || inv.slots == null) yield break;
+        if (inv == null || inv.slots == null || inv.slots.Length == hookedSlotCount) return;
 
         for (int i = 0; i < inv.slots.Length; i++)
         {
@@ -57,6 +59,7 @@ public class M3ItemInspector : MonoBehaviour
             if (hook == null) hook = inv.slots[i].gameObject.AddComponent<M3SlotHook>();
             hook.slotIndex = i;
         }
+        hookedSlotCount = inv.slots.Length;
     }
 
     public ItemInfo Find(string itemID)
@@ -91,6 +94,7 @@ public class M3ItemInspector : MonoBehaviour
         if (descriptionText != null) descriptionText.text = info.description;
         if (usageText != null) usageText.text = "<b>Công dụng:</b> " + info.usage;
         if (panel != null) panel.SetActive(true);
+        M3Sound.Play("m3_mo_panel|ui_mo_can_canh", 0.8f);
     }
 
     public void Close()

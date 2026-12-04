@@ -13,6 +13,7 @@ public class M3StartingItems : MonoBehaviour
     }
 
     public Entry[] items;
+    public string arriveSound = "m3_xuyen_thoi_gian|m2_xuyen_thoi_gian";
 
     [Header("Câu thoại mở màn")]
     public float introDelay = 1.5f;
@@ -22,6 +23,7 @@ public class M3StartingItems : MonoBehaviour
     private IEnumerator Start()
     {
         yield return null; // chờ InventoryManager khởi tạo xong
+        M3Sound.Play(arriveSound, 0.9f);
 
         if (InventoryManager.Instance != null && items != null)
         {

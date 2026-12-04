@@ -145,6 +145,33 @@ Ghi mỗi file đã tải vào bảng **Credits** ở cuối tài liệu.
 | `m2_no_bom` | hết giờ, bom kích hoạt lại |
 | `m2_bom_vo_hieu` | nhập đúng mã 8191 |
 
+## Màn 3 (văn phòng nhà độc tài)
+**Tiếng riêng Màn 3**: tự sinh sẵn bằng `python tools/gen_man3_sfx.py` (tổng hợp numpy, không bản quyền), tên có tiền tố `m3_` trong `SFX/`. Script màn 3 phát qua `AudioManager.Play` (lớp `M3Sound`), mỗi tên có tên dự phòng (VD `m3_sung|sung_ban`): thiếu file `m3_` thì dùng file của Màn 1/2. Man_3 cũng bật "tiếng bấm chung" (mũi tên chuyển phòng, ô túi đồ). Nhạc nền `Music/bgm_man3.wav` (trống trận chậm, nốt trầm Rê thứ, lặp 62 s) + môi trường `Music/amb_man3.wav` (quạt trần, còi báo động xa, bước chân lính gác, lặp 38 s). **Thay bằng file thật**: xóa `.wav` cùng tên rồi thả file mới cùng tên vào; chạy lại script không ghi đè (thêm `--force` để tạo lại toàn bộ).
+
+| Tên file (SFX/) | Khi nào |
+|---|---|
+| `m3_xuyen_thoi_gian` | vào màn (Elias rơi xuống dòng thời gian mới) |
+| `m3_cham` | chạm vật không có chất liệu riêng (dự phòng chung) |
+| `m3_sai` | dùng sai vật phẩm |
+| `m3_mo_panel` / `m3_dong_panel` | mở / đóng ngăn kéo, bản đồ, két, kệ sách, bảng chi tiết vật phẩm |
+| `m3_nhat_do` | nhặt ảnh gia đình, kính lúp, Hiệp ước |
+| `m3_xe_vai` | rạch bức chân dung, rạch túi áo khoác |
+| `m3_chia_khoa_roi` | chìa khóa rơi ra từ túi áo |
+| `m3_mo_ngan_keo` | mở khóa và kéo ngăn kéo bàn |
+| `m3_mat_chop` | con mắt lộ ra / nhắm lại / bấm vào con mắt |
+| `m3_mat_co_giat`, `m3_tim_dap`, `m3_giot_mau` | con mắt co giật, tim đập, từng giọt máu rơi tạo số La Mã |
+| `m3_kinh_lup` | soi bản đồ bằng kính lúp |
+| `m3_phim_ket`, `m3_ket_sai`, `m3_ket_mo` | bấm phím két, nhập sai mã, két mở |
+| `m3_go_cua` | lính gác đập cửa |
+| `m3_buoc_chan` | bóng đen lướt qua cửa sổ |
+| `m3_lat_trang` | mở sổ tay, lật trang nhật ký |
+| `m3_ghi_chep`, `m3_muc_tieu` | sổ tay có ghi chép mới, mục tiêu mới |
+| `m3_thanh_tuu` | mở khóa thành tựu |
+| `m3_tich_tac` | đồng hồ treo tường (mỗi giây, khi ở phòng giữa) |
+| `m3_lua_xanh`, `m3_rung_chuyen`, `m3_cua_bat`, `m3_sung`, `m3_nga`, `m3_bo_cap`, `m3_sup_do` | cảnh kết: lửa xanh, phòng rung, cửa bật, súng nổ, em trai ngã, bọ cạp bò, căn phòng sụp đổ |
+
+Tiếng chạm theo chất liệu dùng lại file Màn 1: `cham_giay` (biên bản, báo, bản đồ, hồ sơ), `cham_go` (cửa, tẩu), `cham_kim_loai` (biển đồng), `cham_vai` (cờ, chân dung, áo), `cham_sach` (kệ sách), `cham_thuy_tinh` (cửa sổ).
+
 ## Đặt tiếng riêng cho một đồ vật
 Nếu tiếng tự đoán theo tên chưa hợp, gắn component **ObjectSound** lên đồ vật đó:
 - kéo file vào ô `Clip`, hoặc gõ tên file vào ô `Sound Name`;

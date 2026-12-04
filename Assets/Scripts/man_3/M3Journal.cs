@@ -28,6 +28,11 @@ public class M3Journal : MonoBehaviour
     public List<Objective> objectives = new List<Objective>();
     [TextArea] public string allDoneText = "...";
 
+    [Header("Âm thanh")]
+    public string entrySound = "m3_ghi_chep";
+    public string objectiveSound = "m3_muc_tieu";
+    public string openSound = "m3_lat_trang|cham_giay";
+
     private readonly List<string> entries = new List<string>();
     private readonly HashSet<string> flags = new HashSet<string>();
     private Coroutine pulse;
@@ -58,6 +63,7 @@ public class M3Journal : MonoBehaviour
     {
         if (string.IsNullOrEmpty(entry) || entries.Contains(entry)) return;
         entries.Add(entry);
+        if (Time.timeSinceLevelLoad > 1f) M3Sound.Play(entrySound, 0.6f);
         RefreshEntries();
         if (newBadge != null && (journalPanel == null || !journalPanel.activeSelf)) newBadge.SetActive(true);
     }
@@ -66,6 +72,7 @@ public class M3Journal : MonoBehaviour
     {
         if (journalPanel == null) return;
         journalPanel.SetActive(!journalPanel.activeSelf);
+        M3Sound.Play(openSound, 0.8f);
         if (journalPanel.activeSelf && newBadge != null) newBadge.SetActive(false);
     }
 
@@ -94,7 +101,9 @@ public class M3Journal : MonoBehaviour
             text = o.text;
             break;
         }
-        objectiveText.text = "<b>Mục tiêu:</b> " + text;
+        string newText = "<b>Mục tiêu:</b> " + text;
+        if (animate && objectiveText.text != newText) M3Sound.Play(objectiveSound, 0.5f);
+        objectiveText.text = newText;
 
         if (animate && isActiveAndEnabled)
         {

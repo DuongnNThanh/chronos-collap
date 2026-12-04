@@ -6,6 +6,7 @@ public class M3GiveItem : MonoBehaviour
     public string itemID;
     public Sprite icon;
     [TextArea] public string line;
+    public string sound = "m3_chia_khoa_roi|nhat_do|ui_click";
 
     private bool given;
 
@@ -15,6 +16,7 @@ public class M3GiveItem : MonoBehaviour
         if (InventoryManager.Instance.AddItem(icon, itemID))
         {
             given = true;
+            M3Sound.Play(sound);
             M3Dialogue.Say(line);
         }
     }

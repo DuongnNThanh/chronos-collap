@@ -37,11 +37,13 @@ public class M3EndingCutscene : MonoBehaviour
     public Transform crackTarget;
 
     [Header("Âm thanh (tùy chọn)")]
-    public AudioSource audioSource;
-    public AudioClip fireClip;
-    public AudioClip rumbleClip;
-    public AudioClip doorClip;
-    public AudioClip gunshotClip;
+    public string fireSound = "m3_lua_xanh|lua_bat";
+    public string rumbleSound = "m3_rung_chuyen";
+    public string doorSound = "m3_cua_bat";
+    public string gunshotSound = "m3_sung|sung_ban";
+    public string fallSound = "m3_nga";
+    public string scorpionSound = "m3_bo_cap";
+    public string collapseSound = "m3_sup_do|m3_xuyen_thoi_gian";
 
     [Header("Lời thoại")]
     [TextArea] public string fireLine = "Lửa... màu xanh lục? Không phải lửa bình thường!";
@@ -69,20 +71,21 @@ public class M3EndingCutscene : MonoBehaviour
         StartCoroutine(Run());
     }
 
-    private void Sfx(AudioClip clip)
+    private static void Sfx(string names, float volume = 1f)
     {
-        if (audioSource != null && clip != null) audioSource.PlayOneShot(clip);
+        M3Sound.Play(names, volume);
     }
 
     private IEnumerator Run()
     {
         Transform cam = cameraToShake != null ? cameraToShake : M3Fx.MainCameraTransform();
         if (fader != null) fader.BlockInput(true);
+        M3Sound.Duck(0.25f, 40f); // nhạc nền nhỏ hẳn suốt cảnh kết, để tiếng động nổi bật
         if (InventoryManager.Instance != null) InventoryManager.Instance.DeselectAll();
 
         // 1. Hiệp ước bén lửa xanh lục
         if (greenFire != null) greenFire.SetActive(true);
-        Sfx(fireClip);
+        Sfx(fireSound);
         M3Dialogue.Say(fireLine);
         yield return new WaitForSeconds(2.5f);
 
@@ -100,13 +103,13 @@ public class M3EndingCutscene : MonoBehaviour
                 if (g != null) g.Rush(2.5f);
             }
         }
-        Sfx(rumbleClip);
+        Sfx(rumbleSound);
         yield return M3Fx.Shake(cam, 2.8f, 0.25f);
 
         // 3. Cửa bật tung, em trai bước vào
         if (doorClosed != null) doorClosed.SetActive(false);
         if (doorOpen != null) doorOpen.SetActive(true);
-        Sfx(doorClip);
+        Sfx(doorSound);
         StartCoroutine(M3Fx.Shake(cam, 0.3f, 0.3f));
         if (brother != null)
         {
@@ -125,13 +128,14 @@ public class M3EndingCutscene : MonoBehaviour
         if (windowShadow != null) windowShadow.SetActive(true);
         yield return new WaitForSeconds(0.8f);
         if (muzzleFlash != null) muzzleFlash.SetActive(true);
-        Sfx(gunshotClip);
+        Sfx(gunshotSound);
         StartCoroutine(M3Fx.Shake(cam, 0.15f, 0.2f));
         yield return new WaitForSeconds(0.1f);
         if (muzzleFlash != null) muzzleFlash.SetActive(false);
 
         // 6. Em trai gục xuống
         if (brother != null) yield return Fall(brother.transform, 0.5f);
+        Sfx(fallSound);
 
         // 6b. Kết thúc phụ: người chơi đã đọc hết nhật ký -> lời trăng trối của em trai
         if (M3Journal.Instance != null && M3Journal.Instance.IsDone(secretFlag))
@@ -155,14 +159,16 @@ public class M3EndingCutscene : MonoBehaviour
         if (scorpion != null && crackTarget != null)
         {
             scorpion.gameObject.SetActive(true);
+            Sfx(scorpionSound, 0.8f);
             yield return Crawl(scorpion, crackTarget.position, 2.5f);
             scorpion.gameObject.SetActive(false);
         }
         M3Dialogue.Say(afterShotLine);
         yield return new WaitForSeconds(3f);
 
-        // 8. Căn phòng sụp đổ, tối sầm
-        Sfx(rumbleClip);
+        // 8. Căn phòng sụp đổ, tối sầm, bị hút vào hư vô
+        Sfx(rumbleSound);
+        Sfx(collapseSound);
         StartCoroutine(M3Fx.Shake(cam, 3f, 0.45f));
         if (fader != null) yield return fader.FadeTo(1f, 2.5f);
         yield return new WaitForSeconds(1f);

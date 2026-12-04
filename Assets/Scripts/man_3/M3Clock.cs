@@ -11,7 +11,8 @@ public class M3Clock : MonoBehaviour
     public bool reverse = false;
     public float speedMultiplier = 1f;
 
-    public AudioSource tickSource; // tùy chọn: tiếng tích tắc
+    public string tickSound = "m3_tich_tac|dong_ho_tach";
+    public float tickVolume = 0.3f;
 
     private float tickTimer;
 
@@ -24,7 +25,7 @@ public class M3Clock : MonoBehaviour
             {
                 tickTimer -= 1f;
                 Step(6f);
-                if (tickSource != null) tickSource.Play();
+                M3Sound.Play(tickSound, tickVolume);
             }
         }
         else

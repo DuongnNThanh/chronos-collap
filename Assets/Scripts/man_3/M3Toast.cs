@@ -13,6 +13,7 @@ public class M3Toast : MonoBehaviour
     public TMP_Text titleText;
     public TMP_Text bodyText;
     public float showSeconds = 4f;
+    public string sound = "m3_thanh_tuu";
 
     private readonly Queue<(string title, string body)> queue = new Queue<(string, string)>();
     private bool running;
@@ -55,6 +56,7 @@ public class M3Toast : MonoBehaviour
         while (queue.Count > 0)
         {
             var (title, body) = queue.Dequeue();
+            M3Sound.Play(sound);
             titleText.text = title;
             bodyText.text = body;
             yield return Fade(0f, 1f, 0.35f);

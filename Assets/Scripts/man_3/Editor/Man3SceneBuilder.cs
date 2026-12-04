@@ -28,7 +28,7 @@ public static class Man3SceneBuilder
     public const string ItemKey = "m3_chia_khoa";
 
     // Tăng số này mỗi khi sửa cách dựng cảnh/ảnh -> Unity sẽ tự dựng lại Man_3 (xem M3AutoRebuild)
-    public const string BuildVersion = "10";
+    public const string BuildVersion = "12";
     public const string ItemMagnifier = "m3_kinh_lup";
 
     // Thanh túi đồ của core chiếm 200px mép phải – nền tối của panel không được che nó,
@@ -157,6 +157,7 @@ public static class Man3SceneBuilder
         M3Interactable eyeInt = eyeRoot.AddComponent<M3Interactable>();
         eyeInt.inspectLine = "Nó chớp... nó thật sự đang sống. Có lẽ nó phản ứng với ký ức nào đó của mình.";
         eyeInt.requiredItemID = ItemPhoto;
+        eyeInt.inspectSound = "m3_mat_chop";
         eyeInt.wrongItemLine = "Con mắt chỉ trừng trừng nhìn. Nó không quan tâm đến thứ này.";
         eyeInt.afterSolvedLine = "Con mắt đã nhắm lại. Những con số bằng máu vẫn còn dưới sàn.";
         eyeRoot.SetActive(false);
@@ -172,6 +173,7 @@ public static class Man3SceneBuilder
         safeCol.size = new Vector2(1.8f, 1.6f);
         M3Interactable safeInt = safeRoot.AddComponent<M3Interactable>();
         safeInt.inspectLine = "Một chiếc két sắt giấu sau bức tranh. Khóa bằng mật mã năm chữ số.";
+        safeInt.inspectSound = ""; // panel két tự kêu
         safeInt.wrongItemLine = "Thứ này không mở được két. Mình cần mật mã.";
         UnityEventTools.AddPersistentListener(safeInt.onInspect, keypad.Open);
         UnityEventTools.AddBoolPersistentListener(keypad.onUnlocked, safeClosed.SetActive, false);
@@ -179,7 +181,7 @@ public static class Man3SceneBuilder
         safeRoot.SetActive(false);
 
         GameObject nameplate = Spr("nameplate", c, new Vector2(CX, -1.95f), S["nameplate"], 6, true);
-        M3Interactable plateInt = Inspect(nameplate, "Tấm biển đồng khắc: \"Đế chế được viết ngược từ cái kết.\"");
+        M3Interactable plateInt = Inspect(nameplate, "Tấm biển đồng khắc: \"Đế chế được viết ngược từ cái kết.\"", "cham_kim_loai|m3_cham");
         UnityEventTools.AddStringPersistentListener(plateInt.onInspect, journal.AddEntry,
             "Tấm biển đồng dưới chân dung: \"Đế chế được viết ngược từ cái kết.\"");
 
@@ -236,6 +238,7 @@ public static class Man3SceneBuilder
         M3Interactable portraitInt = portraitIntact.AddComponent<M3Interactable>();
         portraitInt.inspectLine = "Em trai mình... trong bộ quân phục độc tài. Ánh mắt lạnh lẽo như đang dõi theo mình. Lớp vải cộm lên, như có thứ gì phía sau.";
         portraitInt.requiredItemID = ItemScalpel;
+        portraitInt.inspectSound = "cham_vai|m3_cham";
         portraitInt.wrongItemLine = "Thứ này không làm gì được bức tranh. Cần thứ gì đó thật sắc.";
         portraitInt.solvedLine = "Xin lỗi em...";
         portraitInt.consumeItem = false; // dao mổ còn dùng cho áo khoác – không được mất, tránh kẹt màn
@@ -249,7 +252,7 @@ public static class Man3SceneBuilder
         door.SetParent(c, false);
         door.localPosition = new Vector3(-10.2f, -0.9f, 0);
         GameObject doorClosed = Spr("door_closed", door, Vector2.zero, S["door_closed"], 4, true);
-        Inspect(doorClosed, "Khóa chặt từ bên ngoài. Có tiếng giày lính gác ngoài hành lang.");
+        Inspect(doorClosed, "Khóa chặt từ bên ngoài. Có tiếng giày lính gác ngoài hành lang.", "cham_go|m3_cham");
         GameObject doorOpen = Spr("door_open", door, Vector2.zero, S["door_open"], 4);
         doorOpen.SetActive(false);
 
@@ -257,14 +260,14 @@ public static class Man3SceneBuilder
         clockRoot.transform.SetParent(c, false);
         clockRoot.transform.localPosition = new Vector3(-10.2f, 5.2f, 0);
         GameObject clockFace = Spr("clock_face", clockRoot.transform, Vector2.zero, S["clock_face"], 4, true);
-        Inspect(clockFace, "Đồng hồ vẫn chạy... tích tắc... như đang đếm ngược điều gì đó.");
+        Inspect(clockFace, "Đồng hồ vẫn chạy... tích tắc... như đang đếm ngược điều gì đó.", "m3_tich_tac|dong_ho_tach");
         M3Clock clock = clockRoot.AddComponent<M3Clock>();
         clock.hourHand = Hand("hour", clockRoot.transform, S["hand_hour"], 30f);
         clock.minuteHand = Hand("minute", clockRoot.transform, S["hand_minute"], 160f);
         clock.secondHand = Hand("second", clockRoot.transform, S["hand_second"], 0f);
 
         GameObject window = Spr("window", c, new Vector2(7.2f, 2.3f), S["window"], 4, true);
-        Inspect(window, "Bên ngoài chỉ có khói và đèn pha quét qua những dãy nhà đổ nát.");
+        Inspect(window, "Bên ngoài chỉ có khói và đèn pha quét qua những dãy nhà đổ nát.", "cham_thuy_tinh|m3_cham");
         GameObject shadow = Spr("window_shadow", window.transform, new Vector2(0.3f, -0.3f), S["window_shadow"], 5);
         shadow.SetActive(false);
         GameObject flash = Spr("muzzle_flash", window.transform, new Vector2(-0.6f, 0.1f), S["muzzle_flash"], 6);
@@ -297,11 +300,11 @@ public static class Man3SceneBuilder
         GameObject bgL = Spr("bg", lft, Vector2.zero, S["bg_wall"], 0);
         bgL.GetComponent<SpriteRenderer>().color = new Color(0.92f, 0.86f, 0.86f);
         M3Interactable mapInt = Inspect(Spr("world_map", lft, new Vector2(CX, 2.2f), S["map"], 4, true),
-            "Bản đồ thế giới bị bôi đen từng mảng. Có những dấu con mắt đỏ... lại gần xem kỹ hơn.");
+            "Bản đồ thế giới bị bôi đen từng mảng. Có những dấu con mắt đỏ... lại gần xem kỹ hơn.", ""); // panel tự kêu
         UnityEventTools.AddBoolPersistentListener(mapInt.onInspect, mapPanel.SetActive, true);
         const string flagLine = "Biểu tượng mắt xích và con mắt. Ở đâu trong căn phòng này cũng có con mắt đang nhìn mình.";
-        Inspect(Spr("flag_left", lft, new Vector2(-9.6f, 1.6f), S["flag"], 4, true), flagLine);
-        Inspect(Spr("flag_right", lft, new Vector2(8.6f, 1.6f), S["flag"], 4, true), flagLine);
+        Inspect(Spr("flag_left", lft, new Vector2(-9.6f, 1.6f), S["flag"], 4, true), flagLine, "cham_vai|m3_cham");
+        Inspect(Spr("flag_right", lft, new Vector2(8.6f, 1.6f), S["flag"], 4, true), flagLine, "cham_vai|m3_cham");
 
         // Phase 1: áo khoác sĩ quan – túi ngực khâu kín giấu chìa khóa ngăn kéo. Dùng dao mổ rạch chỉ.
         GameObject coat = Spr("officer_coat", lft, new Vector2(4.7f, -1.4f), S["coat"], 5, true);
@@ -311,6 +314,8 @@ public static class Man3SceneBuilder
         coatInt.consumeItem = false;
         coatInt.wrongItemLine = "Không được, đường chỉ khâu quá chắc. Cần thứ gì sắc để rạch.";
         coatInt.solvedLine = "Rạch đường chỉ...";
+        coatInt.inspectSound = "cham_vai|m3_cham";
+        coatInt.solvedSound = "m3_xe_vai|dao_rach";
         coatInt.afterSolvedLine = "Túi áo đã trống.";
         M3GiveItem giveKey = coat.AddComponent<M3GiveItem>();
         giveKey.itemID = ItemKey;
@@ -330,13 +335,13 @@ public static class Man3SceneBuilder
         GameObject bgR = Spr("bg", rgt, Vector2.zero, S["bg_wall"], 0);
         bgR.GetComponent<SpriteRenderer>().color = new Color(0.88f, 0.86f, 0.92f);
         M3Interactable shelfInt = Inspect(Spr("bookshelf", rgt, new Vector2(-9.4f, 0.6f), S["bookshelf"], 3, true),
-            "Toàn điều lệ quân đội và danh sách người bị bắt giữ... Có vài cuốn trông khác hẳn.");
+            "Toàn điều lệ quân đội và danh sách người bị bắt giữ... Có vài cuốn trông khác hẳn.", ""); // panel tự kêu
         UnityEventTools.AddBoolPersistentListener(shelfInt.onInspect, bookshelfPanel.SetActive, true);
         Spr("desk", rgt, new Vector2(CX, -4.2f), S["desk"], 4);
 
         // Phase 1–2: biên bản tịch thu + ngăn kéo khóa chứa đồ của Elias
         GameObject note = Spr("confiscation_note", rgt, new Vector2(-1.4f, -2.5f), S["note"], 6, true);
-        M3Interactable noteInt = Inspect(note, "Biên bản tịch thu: \"Tù nhân E. Voss – 01 ví da, 01 kính lúp. Niêm phong trong ngăn kéo bàn. Chìa khóa: sĩ quan trực giữ.\"");
+        M3Interactable noteInt = Inspect(note, "Biên bản tịch thu: \"Tù nhân E. Voss – 01 ví da, 01 kính lúp. Niêm phong trong ngăn kéo bàn. Chìa khóa: sĩ quan trực giữ.\"", "cham_giay|m3_cham");
         UnityEventTools.AddStringPersistentListener(noteInt.onInspect, journal.AddEntry,
             "Biên bản tịch thu: ví và kính lúp của mình bị khóa trong ngăn kéo bàn. Chìa khóa do sĩ quan trực giữ.");
         UnityEventTools.AddStringPersistentListener(noteInt.onInspect, journal.MarkDone, "note_read");
@@ -354,6 +359,8 @@ public static class Man3SceneBuilder
         drawerInt.requiredItemID = ItemKey;
         drawerInt.wrongItemLine = "Không vừa ổ khóa.";
         drawerInt.solvedLine = "Cạch! Ngăn kéo mở ra.";
+        drawerInt.inspectSound = "mo_ngan_keo|cham_go|m3_cham";
+        drawerInt.solvedSound = "m3_mo_ngan_keo|mo_ngan_keo";
         drawerInt.afterSolvedLine = "Đồ của mình vẫn nằm trong ngăn kéo.";
         UnityEventTools.AddBoolPersistentListener(drawerInt.onSolved, drawerClosed.SetActive, false);
         UnityEventTools.AddBoolPersistentListener(drawerInt.onSolved, drawerOpen.SetActive, true);
@@ -361,7 +368,7 @@ public static class Man3SceneBuilder
         UnityEventTools.AddBoolPersistentListener(drawerInt.onInspectAfterSolved, drawerPanel.SetActive, true);
         UnityEventTools.AddStringPersistentListener(drawerInt.onSolved, journal.MarkDone, "drawer_open");
         Inspect(Spr("newspaper", rgt, new Vector2(-4.2f, -2.4f), S["newspaper"], 6, true),
-            "Tờ báo cũ ố vàng: \"SARAJEVO – THÁI TỬ THOÁT NẠN\". Ở dòng thời gian này, viên đạn ấy chưa từng trúng đích... và mọi thứ đã bắt đầu từ đó.");
+            "Tờ báo cũ ố vàng: \"SARAJEVO – THÁI TỬ THOÁT NẠN\". Ở dòng thời gian này, viên đạn ấy chưa từng trúng đích... và mọi thứ đã bắt đầu từ đó.", "cham_giay|m3_cham");
         GameObject pipe = Spr("pipe", rgt, new Vector2(1.6f, -2.45f), S["pipe"], 6, true);
         GameObject smoke = Spr("pipe_smoke", rgt, new Vector2(1.95f, -1.55f), S["smoke"], 7);
         M3Flicker smokeFx = smoke.AddComponent<M3Flicker>();
@@ -379,6 +386,8 @@ public static class Man3SceneBuilder
         pipeInt.requiredItemID = ItemTreaty;
         pipeInt.wrongItemLine = "Đốt thứ này chẳng để làm gì.";
         pipeInt.solvedLine = "Cháy đi... cùng với mọi tội ác của nó.";
+        pipeInt.inspectSound = "cham_go|m3_cham";
+        pipeInt.solvedSound = ""; // cảnh kết tự phát tiếng lửa
         var redLightR = new GameObject("red_light");
         redLightR.transform.SetParent(rgt, false);
         redLightR.transform.localPosition = new Vector3(CX, 4.5f, 0);
@@ -410,8 +419,6 @@ public static class Man3SceneBuilder
         ending.bloodPool = pool.GetComponent<SpriteRenderer>();
         ending.scorpion = scorpion.transform;
         ending.crackTarget = crackTarget;
-        ending.audioSource = flow.AddComponent<AudioSource>();
-        ending.audioSource.playOnAwake = false;
         UnityEventTools.AddPersistentListener(pipeInt.onSolved, ending.Play);
         UnityEventTools.AddStringPersistentListener(pipeInt.onSolved, journal.MarkDone, "burned");
 
@@ -540,6 +547,7 @@ public static class Man3SceneBuilder
     private static GameObject BuildBookshelfPanel(Transform canvas, M3Diary diary)
     {
         RectTransform panel = UI("Bookshelf_Panel", canvas, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        panel.gameObject.AddComponent<M3PanelSound>();
         Button dim = Dim(panel);
         UnityEventTools.AddBoolPersistentListener(dim.onClick, panel.gameObject.SetActive, false);
 
@@ -574,6 +582,7 @@ public static class Man3SceneBuilder
             Img(book.gameObject, colors[i], S[isDiary ? "ui_book_eye" : "ui_book"], true);
             M3Interactable bi = book.gameObject.AddComponent<M3Interactable>();
             bi.ignoreHeldItem = true;
+            bi.inspectSound = "cham_sach|cham_giay|m3_cham";
             bi.inspectLine = isDiary
                 ? "Cuốn này có biểu tượng con mắt, bìa da đã sờn... Là nhật ký! Chữ viết tay này... là của em trai mình."
                 : lines[i];
@@ -592,6 +601,7 @@ public static class Man3SceneBuilder
     private static M3Diary BuildDiaryPanel(Transform canvas)
     {
         RectTransform panel = UI("Diary_Panel", canvas, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        panel.gameObject.AddComponent<M3PanelSound>().openSound = ""; // mở: tiếng lật trang
         Button dim = Dim(panel);
 
         RectTransform window = UI("Window", panel, Center, Center, new Vector2(-100, 10), new Vector2(1100, 680));
@@ -646,6 +656,8 @@ public static class Man3SceneBuilder
         box.pivot = new Vector2(0.5f, 1f);
         TextBox(box.gameObject, false);
         CanvasGroup g = box.gameObject.AddComponent<CanvasGroup>();
+        g.alpha = 0f;               // ẩn sẵn trong cảnh; M3Toast hiện lên khi có thành tựu
+        g.blocksRaycasts = false;
         TextMeshProUGUI title = Txt("Title", box, "", 32, new Color(1f, 0.82f, 0.4f), TextAlignmentOptions.Top);
         title.fontStyle = FontStyles.Bold;
         Stretch(title.rectTransform, new Vector4(24, 16, 24, 60));
@@ -664,6 +676,7 @@ public static class Man3SceneBuilder
         M3ItemInspector insp = root.gameObject.AddComponent<M3ItemInspector>();
 
         RectTransform panel = UI("Item_Panel", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        panel.gameObject.AddComponent<M3PanelSound>().openSound = ""; // mở: M3ItemInspector tự kêu
         Button dim = Dim(panel);
         UnityEventTools.AddPersistentListener(dim.onClick, insp.Close);
 
@@ -745,6 +758,7 @@ public static class Man3SceneBuilder
     private static GameObject BuildDrawerPanel(Transform canvas)
     {
         RectTransform panel = UI("Drawer_Panel", canvas, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        panel.gameObject.AddComponent<M3PanelSound>();
         Button dim = Dim(panel);
         UnityEventTools.AddBoolPersistentListener(dim.onClick, panel.gameObject.SetActive, false);
 
@@ -763,6 +777,7 @@ public static class Man3SceneBuilder
         pick.itemIcon = S["icon_photo"];
         M3Interactable photoInt = photo.gameObject.AddComponent<M3Interactable>();
         photoInt.ignoreHeldItem = true;
+        photoInt.inspectSound = "m3_nhat_do|nhat_do|ui_click";
         photoInt.inspectLine = "Ảnh gia đình hồi nhỏ... cả nhà còn bình yên. Khi ấy em trai mình vẫn còn cười.";
 
         RectTransform card = UI("IdCard", wallet, Center, Center, new Vector2(-150, 10), new Vector2(240, 160));
@@ -771,6 +786,7 @@ public static class Man3SceneBuilder
         Stretch(cardText.rectTransform, new Vector4(8, 8, 8, 8));
         M3Interactable cardInt = card.gameObject.AddComponent<M3Interactable>();
         cardInt.ignoreHeldItem = true;
+        cardInt.inspectSound = "cham_giay|m3_cham";
         cardInt.inspectLine = "Giấy tờ của mình, năm 1950. Ở dòng thời gian này, chắc chẳng còn ai nhớ cái tên Elias Voss.";
 
         RectTransform mag = UI("Item_kinh_lup", window, Center, Center, new Vector2(370, -10), new Vector2(210, 210));
@@ -780,6 +796,7 @@ public static class Man3SceneBuilder
         pickMag.itemIcon = S["icon_magnifier"];
         M3Interactable magInt = mag.gameObject.AddComponent<M3Interactable>();
         magInt.ignoreHeldItem = true;
+        magInt.inspectSound = "m3_nhat_do|nhat_do|ui_click";
         magInt.inspectLine = "Kính lúp của mình! Dùng để soi những chi tiết mắt thường không thấy được.";
 
         CloseButton(window, panel.gameObject);
@@ -844,12 +861,18 @@ public static class Man3SceneBuilder
             new M3Journal.Objective { doneFlag = "burned", text = "Phá hủy Hiệp ước Thanh trừng – cần một ngọn lửa." }
         };
         journal.allDoneText = "...";
+
+        // Trạng thái lưu trong cảnh = trạng thái lúc bắt đầu chơi (để Game view sau khi bấm Stop không trông như bị lỗi)
+        panel.gameObject.SetActive(false);
+        badge.gameObject.SetActive(false);
+        objText.text = "<b>Mục tiêu:</b> " + journal.objectives[0].text;
         return journal;
     }
 
     private static M3SafeKeypad BuildSafePanel(Transform canvas)
     {
         RectTransform panel = UI("Safe_Panel", canvas, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        panel.gameObject.AddComponent<M3PanelSound>();
         Button dim = Dim(panel);
 
         RectTransform window = UI("Window", panel, Center, Center, new Vector2(-100, 0), new Vector2(720, 880));
@@ -893,6 +916,7 @@ public static class Man3SceneBuilder
             "\"Hiệp ước Thanh trừng\"... chính là nó. Phải hủy nó đi. Mình cần một ngọn lửa.");
         treaty.GetComponent<Image>().sprite = S["ui_treaty"];
         treaty.GetComponent<Image>().color = Color.white;
+        treaty.GetComponent<M3Interactable>().inspectSound = "m3_nhat_do|nhat_do|ui_click";
         PickableItem pick = treaty.AddComponent<PickableItem>();
         pick.itemID = ItemTreaty;
         pick.itemIcon = S["icon_treaty"];
@@ -928,6 +952,7 @@ public static class Man3SceneBuilder
     private static GameObject BuildMapPanel(Transform canvas, M3Journal journal)
     {
         RectTransform panel = UI("Map_Panel", canvas, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        panel.gameObject.AddComponent<M3PanelSound>();
         Button dim = Dim(panel);
         UnityEventTools.AddBoolPersistentListener(dim.onClick, panel.gameObject.SetActive, false);
 
@@ -949,6 +974,8 @@ public static class Man3SceneBuilder
         mapInt.requiredItemID = ItemMagnifier;
         mapInt.consumeItem = false;
         mapInt.wrongItemLine = "Thứ này không giúp mình đọc được những ký hiệu li ti.";
+        mapInt.solvedSound = "m3_kinh_lup";
+        mapInt.inspectSound = "cham_giay|m3_cham";
         mapInt.solvedLine = "Qua kính lúp... mỗi mảnh giấy là những dấu chữ thập. Mỗi dấu là một đợt thanh trừng.";
         mapInt.afterSolvedLine = "Những dấu chữ thập dưới mỗi con mắt... số lượng khác nhau.";
         UnityEventTools.AddBoolPersistentListener(mapInt.onSolved, tallies.gameObject.SetActive, true);
@@ -988,6 +1015,7 @@ public static class Man3SceneBuilder
         M3Interactable i = r.gameObject.AddComponent<M3Interactable>();
         i.ignoreHeldItem = true;
         i.inspectLine = line;
+        i.inspectSound = "cham_giay|m3_cham";
         return r.gameObject;
     }
 
@@ -1111,10 +1139,11 @@ public static class Man3SceneBuilder
         return go;
     }
 
-    private static M3Interactable Inspect(GameObject go, string line)
+    private static M3Interactable Inspect(GameObject go, string line, string sound = "m3_cham|ui_click")
     {
         M3Interactable i = go.AddComponent<M3Interactable>();
         i.inspectLine = line;
+        i.inspectSound = sound;
         i.wrongItemLine = "Không dùng thứ này ở đây được.";
         return i;
     }

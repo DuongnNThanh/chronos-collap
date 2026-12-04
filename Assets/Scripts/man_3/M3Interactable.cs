@@ -47,6 +47,11 @@ public class M3Interactable : MonoBehaviour, IPointerClickHandler, IPointerEnter
     [Header("Bỏ qua vật phẩm đang cầm (dùng cho đồ nhặt được)")]
     public bool ignoreHeldItem = false;
 
+    [Header("Âm thanh (tên file trong Resources/SFX, \"a|b\" = a thiếu thì b, rỗng = im)")]
+    public string inspectSound = "m3_cham|ui_click";
+    public string solvedSound = "";
+    public string wrongSound = "m3_sai|ui_click";
+
     [Header("Sự kiện")]
     public UnityEvent onInspect = new UnityEvent();
     public UnityEvent onSolved = new UnityEvent();
@@ -70,6 +75,7 @@ public class M3Interactable : MonoBehaviour, IPointerClickHandler, IPointerEnter
         if (isSolved)
         {
             M3Dialogue.Say(string.IsNullOrEmpty(afterSolvedLine) ? inspectLine : afterSolvedLine);
+            M3Sound.Play(inspectSound, 0.8f);
             onInspectAfterSolved?.Invoke();
             return;
         }
@@ -83,16 +89,19 @@ public class M3Interactable : MonoBehaviour, IPointerClickHandler, IPointerEnter
                 else inv.DeselectAll();
 
                 M3Dialogue.Say(solvedLine);
+                M3Sound.Play(solvedSound);
                 onSolved?.Invoke();
             }
             else
             {
                 M3Dialogue.Say(wrongItemLine);
+                M3Sound.Play(wrongSound, 0.8f);
             }
             return;
         }
 
         M3Dialogue.Say(inspectLine);
+        M3Sound.Play(inspectSound, 0.8f);
         onInspect?.Invoke();
     }
 }

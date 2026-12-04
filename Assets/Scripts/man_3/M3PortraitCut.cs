@@ -15,7 +15,8 @@ public class M3PortraitCut : MonoBehaviour
     public M3Grow[] startOozing;         // máu đen bắt đầu rỉ từ khe sàn
 
     [TextArea] public string afterCutLine;
-    public AudioSource sfx;              // tùy chọn: tiếng xé vải
+    public string cutSound = "m3_xe_vai|dao_rach";       // tiếng xé vải
+    public string revealSound = "m3_mat_chop";            // con mắt lộ ra
     public UnityEvent onCut = new UnityEvent();
 
     private bool done;
@@ -29,7 +30,7 @@ public class M3PortraitCut : MonoBehaviour
 
     private IEnumerator Run()
     {
-        if (sfx != null) sfx.Play();
+        M3Sound.Play(cutSound);
 
         if (slashLine != null)
         {
@@ -49,6 +50,7 @@ public class M3PortraitCut : MonoBehaviour
         if (portraitTorn != null) portraitTorn.SetActive(true);
         if (revealAfterCut != null)
         {
+            M3Sound.Play(revealSound, 0.8f);
             foreach (GameObject go in revealAfterCut)
             {
                 if (go != null) go.SetActive(true);

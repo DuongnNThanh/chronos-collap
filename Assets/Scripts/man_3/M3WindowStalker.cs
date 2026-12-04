@@ -13,6 +13,7 @@ public class M3WindowStalker : MonoBehaviour
     public float crossSeconds = 2.2f;
     public float delayAfterEnterRoom = 1.2f;
 
+    public string stepSound = "m3_buoc_chan";
     [TextArea] public string seenLine = "Ai... vừa đi ngang qua cửa sổ? Đây là tầng cao, bên ngoài làm gì có chỗ đứng...";
     public UnityEvent onSeen = new UnityEvent();
 
@@ -37,6 +38,7 @@ public class M3WindowStalker : MonoBehaviour
         Transform t = shadow.transform;
         Vector3 p = t.localPosition;
         shadow.gameObject.SetActive(true);
+        M3Sound.Play(stepSound, 0.7f);
         Color c = shadow.color;
 
         for (float e = 0f; e < crossSeconds; e += Time.deltaTime)

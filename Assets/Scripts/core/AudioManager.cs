@@ -43,6 +43,7 @@ public class AudioManager : MonoBehaviour
         { "Man_1_Chem", "bgm_man1_phong" },
         { "Man_1_1914", "bgm_man1_1914" },
         { "Man_2",      "bgm_man2" },
+        { "Man_3",      "bgm_man3" },
         { "Man_4",      "bgm_man1_phong" },
         { "MainMenu",   "bgm_man1_phong" },
     };
@@ -51,6 +52,7 @@ public class AudioManager : MonoBehaviour
     public static readonly Dictionary<string, string> AmbienceTable = new Dictionary<string, string>
     {
         { "Man_1_1914", "amb_man1_1914_duong_pho" },
+        { "Man_3",      "amb_man3" },
     };
 
     /// <summary>"TênScript.tênÔ" -> file trong SFX/. Chỉ điền vào ô đang TRỐNG (ô đã kéo tay thì giữ nguyên).</summary>
@@ -122,15 +124,26 @@ public class AudioManager : MonoBehaviour
     };
 
     /// <summary>Scene bật "tiếng bấm chung" (cách 3). Rỗng = mọi scene.
-    /// Màn 3, 4 đang tự phát tiếng bằng AudioSource riêng nên chưa bật (tránh kêu chồng 2 tiếng).
+    /// Màn 3 phát tiếng riêng qua AudioManager.Play(...) nên bật được (tiếng bấm chung tự bỏ qua khi màn đã phát tiếng cùng khung hình).
+    /// Màn 4 đang tự phát tiếng bằng AudioSource riêng nên chưa bật (tránh kêu chồng 2 tiếng).
     /// Màn nào muốn dùng: thêm tên scene vào đây và đổi tiếng riêng sang AudioManager.Play(...).</summary>
-    public static readonly HashSet<string> ClickSoundScenes = new HashSet<string> { "Man_1", "Man_1_Chem", "Man_1_1914", "Man_2" };
+    public static readonly HashSet<string> ClickSoundScenes = new HashSet<string> { "Man_1", "Man_1_Chem", "Man_1_1914", "Man_2", "Man_3" };
 
     /// <summary>Tiếng Màn 2 (do Man2Ui.Sfx / script Màn 2 phát thẳng theo tên). Danh sách để menu kiểm tra liệt kê.</summary>
     public static readonly string[] Man2Sfx =
     {
         "m2_sai", "m2_thanh_cong", "m2_khi_xi", "m2_tim_dap", "m2_tim_ngung", "m2_giot_mau", "m2_mo_khoa", "m2_mo_ruong",
         "m2_radar_ping", "m2_radar_nhieu", "m2_kim_ap_suat", "m2_van_xoay", "m2_nap_bat_ra", "m2_no_bom", "m2_bom_vo_hieu", "m2_xuyen_thoi_gian",
+    };
+
+    /// <summary>Tiếng Màn 3 (script man_3 phát thẳng theo tên; file tạo bằng tools/gen_man3_sfx.py).</summary>
+    public static readonly string[] Man3Sfx =
+    {
+        "m3_cham", "m3_sai", "m3_mo_panel", "m3_dong_panel", "m3_nhat_do", "m3_phim_ket", "m3_ket_sai", "m3_ket_mo",
+        "m3_ghi_chep", "m3_muc_tieu", "m3_thanh_tuu", "m3_xe_vai", "m3_chia_khoa_roi", "m3_mo_ngan_keo", "m3_mat_chop",
+        "m3_mat_co_giat", "m3_giot_mau", "m3_tim_dap", "m3_kinh_lup", "m3_tich_tac", "m3_go_cua", "m3_buoc_chan",
+        "m3_lat_trang", "m3_xuyen_thoi_gian", "m3_lua_xanh", "m3_rung_chuyen", "m3_cua_bat", "m3_sung", "m3_nga",
+        "m3_bo_cap", "m3_sup_do",
     };
 
     /// <summary>Tiếng chung (không theo tên).</summary>
@@ -149,6 +162,7 @@ public class AudioManager : MonoBehaviour
         foreach (var v in ClipTable.Values) foreach (var n in v.Split('|')) set.Add(n);
         foreach (var row in NameSoundTable) foreach (var n in row[0].Split('|')) set.Add(n);
         foreach (var n in Man2Sfx) set.Add(n);
+        foreach (var n in Man3Sfx) set.Add(n);
         foreach (var v in new[] { SfxPickup, SfxSelect, SfxZoom, SfxClose, SfxButton, SfxRoom, SfxDefault }) foreach (var n in v.Split('|')) set.Add(n);
         return set;
     }

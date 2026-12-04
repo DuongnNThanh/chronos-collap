@@ -341,6 +341,7 @@ public partial class Man2Manager : MonoBehaviour
     {
         if (WifeHealed) return;
         WifeHealed = true;
+        MarkProgress(2);
         if (bgOriginal != null) StartCoroutine(CrossfadeBg(bgOriginal, 0.5f));  // kim truyền nước gắn lại vào tay vợ (nền gốc), hòa trộn mượt
         if (wifeHealthy != null) wifeHealthy.gameObject.SetActive(true);
         Man2Ui.Sfx("m2_thanh_cong|ui_click");
@@ -378,6 +379,7 @@ public partial class Man2Manager : MonoBehaviour
 
     private void LoadNext()
     {
+        UnlockNextLevel();
         if (GameManager.Instance != null) GameManager.Instance.LoadLevel(nextSceneName);
         else SceneManager.LoadScene(nextSceneName);
     }

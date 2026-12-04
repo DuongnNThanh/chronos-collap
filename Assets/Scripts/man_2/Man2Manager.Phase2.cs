@@ -104,6 +104,7 @@ public partial class Man2Manager
         if (bloodWrist != null) bloodWrist.gameObject.SetActive(false);
         WifeBleeding = false;
         WifeDead = true;
+        MarkProgress(3);
         yield return new WaitForSeconds(4.5f);
         Man2Ui.Say(VowLine, 5f);
         if (bloodPuddle != null) bloodPuddle.gameObject.SetActive(true);                // máu từ ngón tay thõng nhỏ xuống sàn thành vũng

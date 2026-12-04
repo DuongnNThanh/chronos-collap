@@ -44,6 +44,7 @@ public class AudioManager : MonoBehaviour
         { "Man_1_1914", "bgm_man1_1914" },
         { "Man_2",      "bgm_man2" },
         { "Man_4",      "bgm_man1_phong" },
+        { "MainMenu",   "bgm_man1_phong" },
     };
 
     /// <summary>Âm thanh môi trường lặp lại, chồng dưới nhạc nền (tùy chọn).</summary>

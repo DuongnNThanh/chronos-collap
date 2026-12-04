@@ -15,6 +15,7 @@ public class M3LineSequence : MonoBehaviour
 
     public Line[] lines;
     public AudioSource sfx;          // tùy chọn: tiếng gõ cửa
+    public UnityEngine.Events.UnityEvent onFinished = new UnityEngine.Events.UnityEvent();
 
     private bool played;
 
@@ -38,5 +39,6 @@ public class M3LineSequence : MonoBehaviour
             }
             M3Dialogue.Say(l.speaker, l.text);
         }
+        onFinished?.Invoke();
     }
 }

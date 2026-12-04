@@ -31,6 +31,23 @@ Dao mổ không bao giờ bị mất (dùng 2 lần), và thứ tự phase 2–4
 - Cứ sai 2 lần thì mở thêm một gợi ý (4 mức, từ mơ hồ đến gần như chỉ thẳng đáp án), xem `M3SafeKeypad.hintLines`.
 - Muốn đổi mã: sửa `MapCounts` trong `M3PlaceholderArt.cs`, chuỗi máu trong `Man3SceneBuilder.cs` và `M3SafeKeypad.correctCode`.
 
+## Nội dung tùy chọn (không bắt buộc để qua màn)
+
+| Nội dung | Cách gặp | Phần thưởng |
+|---|---|---|
+| **Bóng đen qua cửa sổ** | Sau khi lính gác gõ cửa, quay về phòng giữa | Báo trước kẻ nổ súng ở cảnh kết; ghi vào sổ tay |
+| **Nhật ký của em trai** | Phòng phải → kệ sách → cuốn gáy đỏ có **con mắt** → đọc 5 trang (nút hoặc phím ←/→) | Lời trăng trối của em trai trong cảnh kết (**kết thúc phụ**) |
+
+### Thành tựu (lưu trong PlayerPrefs, mỗi máy báo 1 lần)
+
+| ID | Tên | Điều kiện |
+|---|---|---|
+| `m3_diary` | Ký ức bị chôn vùi | Đọc hết nhật ký |
+| `m3_codebreaker` | Phá mã hoàn hảo | Mở két ngay lần nhập đầu tiên |
+| `m3_brother` | Người anh còn nhớ | Đọc nhật ký rồi xem cảnh kết |
+
+Muốn thử lại thành tựu thì xóa khóa `ach_<ID>` trong PlayerPrefs (Edit → Clear All PlayerPrefs).
+
 ## Giao diện
 
 - **Hộp thoại**: có chân dung người nói. Bấm vào hộp (hoặc Space/Enter) lần 1 để hiện hết chữ, lần 2 để đóng.

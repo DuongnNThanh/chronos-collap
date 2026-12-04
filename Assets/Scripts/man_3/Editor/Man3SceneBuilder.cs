@@ -28,7 +28,7 @@ public static class Man3SceneBuilder
     public const string ItemKey = "m3_chia_khoa";
 
     // Tăng số này mỗi khi sửa cách dựng cảnh/ảnh -> Unity sẽ tự dựng lại Man_3 (xem M3AutoRebuild)
-    public const string BuildVersion = "9";
+    public const string BuildVersion = "10";
     public const string ItemMagnifier = "m3_kinh_lup";
 
     // Thanh túi đồ của core chiếm 200px mép phải – nền tối của panel không được che nó,
@@ -118,6 +118,10 @@ public static class Man3SceneBuilder
         GameObject mapPanel = BuildMapPanel(ui, journal);
         M3SafeKeypad keypad = BuildSafePanel(ui);
         BuildItemInspector(ui);
+        M3Diary diary = BuildDiaryPanel(ui);
+        GameObject bookshelfPanel = BuildBookshelfPanel(ui, diary);
+        diary.panelRoot.transform.SetAsLastSibling(); // nhật ký mở đè lên kệ sách
+        BuildToast(ui);
         M3ScreenFader fader = BuildFader(ui); // luôn là con cuối cùng -> phủ lên tất cả
         dialogue.transform.SetSiblingIndex(fader.transform.GetSiblingIndex()); // hộp thoại nằm trên mọi panel, dưới màn đen
 
@@ -265,6 +269,9 @@ public static class Man3SceneBuilder
         shadow.SetActive(false);
         GameObject flash = Spr("muzzle_flash", window.transform, new Vector2(-0.6f, 0.1f), S["muzzle_flash"], 6);
         flash.SetActive(false);
+        GameObject passing = Spr("window_shadow_pass", window.transform, new Vector2(-0.95f, -0.35f), S["window_shadow"], 5);
+        passing.transform.localScale = new Vector3(0.75f, 0.75f, 1f);
+        passing.SetActive(false);
 
         // Em trai + bọ cạp
         GameObject brother = Spr("brother", c, new Vector2(-10.2f, -1.6f), S["brother"], 30);
@@ -322,8 +329,9 @@ public static class Man3SceneBuilder
         Transform rgt = roomRight.transform;
         GameObject bgR = Spr("bg", rgt, Vector2.zero, S["bg_wall"], 0);
         bgR.GetComponent<SpriteRenderer>().color = new Color(0.88f, 0.86f, 0.92f);
-        Inspect(Spr("bookshelf", rgt, new Vector2(-9.4f, 0.6f), S["bookshelf"], 3, true),
-            "Toàn điều lệ quân đội và danh sách người bị bắt giữ. Có cả tên những người mình từng quen.");
+        M3Interactable shelfInt = Inspect(Spr("bookshelf", rgt, new Vector2(-9.4f, 0.6f), S["bookshelf"], 3, true),
+            "Toàn điều lệ quân đội và danh sách người bị bắt giữ... Có vài cuốn trông khác hẳn.");
+        UnityEventTools.AddBoolPersistentListener(shelfInt.onInspect, bookshelfPanel.SetActive, true);
         Spr("desk", rgt, new Vector2(CX, -4.2f), S["desk"], 4);
 
         // Phase 1–2: biên bản tịch thu + ngăn kéo khóa chứa đồ của Elias
@@ -407,6 +415,45 @@ public static class Man3SceneBuilder
         UnityEventTools.AddPersistentListener(pipeInt.onSolved, ending.Play);
         UnityEventTools.AddStringPersistentListener(pipeInt.onSolved, journal.MarkDone, "burned");
 
+        // ---------- Giai đoạn 5: nội dung tùy chọn ----------
+        // a) Bóng đen lướt qua cửa sổ sau khi lính gác gõ cửa (báo trước kẻ nổ súng ở cảnh kết)
+        M3WindowStalker stalker = flow.AddComponent<M3WindowStalker>();
+        stalker.shadow = passing.GetComponent<SpriteRenderer>();
+        stalker.roomToWaitFor = roomCenter;
+        UnityEventTools.AddPersistentListener(guard.onFinished, stalker.Play);
+        UnityEventTools.AddStringPersistentListener(stalker.onSeen, journal.AddEntry,
+            "Một bóng đen lướt qua cửa sổ – ở độ cao không ai có thể đứng được. Có kẻ khác đang theo dõi căn phòng này.");
+
+        // b) Nhật ký của em trai: đọc hết -> ghi sổ tay, mở kết thúc phụ, thành tựu
+        M3LineSequence diaryReaction = flow.AddComponent<M3LineSequence>();
+        diaryReaction.lines = new[]
+        {
+            new M3LineSequence.Line { delay = 0.6f, speaker = "Elias", text = "...Em ấy chưa bao giờ muốn trở thành con quái vật này. Là do mình... do dòng thời gian mình tạo ra." }
+        };
+        UnityEventTools.AddPersistentListener(diary.onFinished, diaryReaction.Play);
+        UnityEventTools.AddStringPersistentListener(diary.onFinished, journal.AddEntry,
+            "Nhật ký của em trai: từ người lính muốn bảo vệ quê hương thành kẻ ký lệnh thanh trừng. Em ấy vẫn chờ mình trở về.");
+        UnityEventTools.AddStringPersistentListener(diary.onFinished, journal.MarkDone, "diary_read");
+
+        // c) Thành tựu
+        M3AchievementTrigger achDiary = flow.AddComponent<M3AchievementTrigger>();
+        achDiary.achievementId = "m3_diary";
+        achDiary.title = "Ký ức bị chôn vùi";
+        achDiary.description = "Tìm và đọc hết nhật ký của em trai.";
+        UnityEventTools.AddPersistentListener(diary.onFinished, achDiary.Unlock);
+
+        M3AchievementTrigger achCode = flow.AddComponent<M3AchievementTrigger>();
+        achCode.achievementId = "m3_codebreaker";
+        achCode.title = "Phá mã hoàn hảo";
+        achCode.description = "Mở két sắt ngay lần nhập mã đầu tiên.";
+        UnityEventTools.AddPersistentListener(keypad.onUnlockedWithoutMistakes, achCode.Unlock);
+
+        M3AchievementTrigger achBrother = flow.AddComponent<M3AchievementTrigger>();
+        achBrother.achievementId = "m3_brother";
+        achBrother.title = "Người anh còn nhớ";
+        achBrother.description = "Nghe lời trăng trối của em trai ở cuối màn 3.";
+        UnityEventTools.AddPersistentListener(ending.onSecretEnding, achBrother.Unlock);
+
         // ---------- Gọn Scene view: chỉ hiện phòng giữa, màn đen trong suốt (lúc chạy sẽ tự bật lại) ----------
         roomLeft.SetActive(false);
         roomRight.SetActive(false);
@@ -487,6 +534,127 @@ public static class Man3SceneBuilder
         };
         panel.gameObject.SetActive(false);
         return d;
+    }
+
+    // Kệ sách phóng to: 9 gáy sách, 1 cuốn mang biểu tượng con mắt là nhật ký của em trai
+    private static GameObject BuildBookshelfPanel(Transform canvas, M3Diary diary)
+    {
+        RectTransform panel = UI("Bookshelf_Panel", canvas, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        Button dim = Dim(panel);
+        UnityEventTools.AddBoolPersistentListener(dim.onClick, panel.gameObject.SetActive, false);
+
+        RectTransform window = UI("Window", panel, Center, Center, new Vector2(-100, 20), new Vector2(1160, 640));
+        Img(window.gameObject, new Color(0.32f, 0.2f, 0.13f), S["ui_panel"], true).type = Image.Type.Sliced;
+        Txt("Title", window, "Kệ sách", 40, new Color(1f, 0.85f, 0.55f), TextAlignmentOptions.Center)
+            .rectTransform.anchoredPosition = new Vector2(0, 270);
+
+        string[] lines =
+        {
+            "Điều lệ quân đội, tái bản lần thứ mười hai. Mỗi lần lại thêm vài điều cấm.",
+            "Danh sách người bị bắt giữ năm 1938. Dày hơn cả một cuốn Kinh Thánh.",
+            "Bản đồ quân sự các vùng biên giới, chi chít ký hiệu đỏ.",
+            "Một tập thơ cũ... trang đầu có chữ ký của mẹ. Sao nó lại ở đây?",
+            "Hồ sơ \"Chiến dịch Mắt Xích\". Các trang đã bị xé gần hết.",
+            "Sách lịch sử đã bị viết lại. Không một trang nào nhắc tới Sarajevo.",
+            null, // nhật ký
+            "Từ điển quân sự. Chữ \"hòa bình\" bị gạch bỏ bằng mực đỏ.",
+            "Biên bản các phiên tòa xử nhanh. Tất cả đều chung một bản án."
+        };
+        Color[] colors =
+        {
+            new Color(0.25f, 0.28f, 0.22f), new Color(0.2f, 0.2f, 0.22f), new Color(0.45f, 0.35f, 0.2f),
+            new Color(0.5f, 0.42f, 0.55f), new Color(0.3f, 0.12f, 0.1f), new Color(0.22f, 0.3f, 0.38f),
+            Color.white, new Color(0.35f, 0.32f, 0.28f), new Color(0.15f, 0.15f, 0.15f)
+        };
+        for (int i = 0; i < lines.Length; i++)
+        {
+            float h = 360f - (i % 3) * 22f;
+            RectTransform book = UI("Book_" + i, window, Center, Center, new Vector2(-480 + i * 120, -40 - (360 - h) * 0.5f), new Vector2(96, h));
+            bool isDiary = lines[i] == null;
+            Img(book.gameObject, colors[i], S[isDiary ? "ui_book_eye" : "ui_book"], true);
+            M3Interactable bi = book.gameObject.AddComponent<M3Interactable>();
+            bi.ignoreHeldItem = true;
+            bi.inspectLine = isDiary
+                ? "Cuốn này có biểu tượng con mắt, bìa da đã sờn... Là nhật ký! Chữ viết tay này... là của em trai mình."
+                : lines[i];
+            if (isDiary) UnityEventTools.AddPersistentListener(bi.onInspect, diary.Open);
+        }
+
+        RectTransform shelfLine = UI("Shelf", window, Center, Center, new Vector2(0, -230), new Vector2(1100, 24));
+        Img(shelfLine.gameObject, new Color(0.2f, 0.12f, 0.07f), null, false);
+
+        CloseButton(window, panel.gameObject);
+        panel.gameObject.SetActive(false);
+        return panel.gameObject;
+    }
+
+    // Nhật ký của em trai – 5 trang, lật bằng nút hoặc phím mũi tên
+    private static M3Diary BuildDiaryPanel(Transform canvas)
+    {
+        RectTransform panel = UI("Diary_Panel", canvas, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        Button dim = Dim(panel);
+
+        RectTransform window = UI("Window", panel, Center, Center, new Vector2(-100, 10), new Vector2(1100, 680));
+        Img(window.gameObject, Color.white, S["ui_diary"], true);
+
+        Color ink = new Color(0.18f, 0.1f, 0.08f);
+        TextMeshProUGUI date = Txt("Date", window, "", 34, new Color(0.45f, 0.08f, 0.06f), TextAlignmentOptions.TopLeft);
+        date.fontStyle = FontStyles.Bold | FontStyles.Italic;
+        Stretch(date.rectTransform, new Vector4(70, 50, 590, 570));
+        TextMeshProUGUI text = Txt("Text", window, "", 29, ink, TextAlignmentOptions.TopLeft);
+        text.fontStyle = FontStyles.Italic;
+        text.lineSpacing = 12f;
+        Stretch(text.rectTransform, new Vector4(70, 115, 590, 70));
+
+        // Trang phải: tấm ảnh chân dung em trai dán trong nhật ký
+        RectTransform photo = UI("Photo", window, Center, Center, new Vector2(275, 60), new Vector2(300, 300));
+        photo.localRotation = Quaternion.Euler(0, 0, -4f);
+        Img(photo.gameObject, new Color(0.95f, 0.88f, 0.75f), S["speaker_brother"], false);
+        TextMeshProUGUI pageNo = Txt("PageNumber", window, "", 26, ink, TextAlignmentOptions.Center);
+        pageNo.rectTransform.anchoredPosition = new Vector2(275, -230);
+
+        Button prev = LabeledButton("Btn_Prev", window, "« Trang trước", new Vector2(130, -275), new Vector2(230, 64), Color.white, 26);
+        Button next = LabeledButton("Btn_Next", window, "Trang sau »", new Vector2(420, -275), new Vector2(230, 64), Color.white, 26);
+
+        M3Diary diary = window.gameObject.AddComponent<M3Diary>();
+        diary.panelRoot = panel.gameObject;
+        diary.dateText = date;
+        diary.pageText = text;
+        diary.pageNumberText = pageNo;
+        diary.prevButton = prev;
+        diary.nextButton = next;
+        diary.pages = new[]
+        {
+            new M3Diary.Page { date = "Tháng 8 năm 1914", text = "Chiến tranh đã không nổ ra! Người ta ký hiệp ước, bắt mọi quốc gia giao nộp vũ khí. Anh Elias mừng lắm. Còn mình... không hiểu sao thấy bất an." },
+            new M3Diary.Page { date = "Mùa đông 1916", text = "Các nước láng giềng vẫn giấu súng. Chỉ có chúng ta ngây thơ đập bỏ tất cả. Đêm qua làng phía đông bị cướp phá. Không còn ai bảo vệ họ." },
+            new M3Diary.Page { date = "Năm 1921", text = "Mình cùng những người lính cũ tự cầm vũ khí. Người ta bắt đầu gọi mình là \"Tướng quân\". Lần đầu tiên trong đời, mình thấy mình có ích." },
+            new M3Diary.Page { date = "Năm 1933", text = "Hôm nay mình ký lệnh thanh trừng đầu tiên. Chỉ là những kẻ phản bội thôi... Nếu mẹ còn sống, bà sẽ không nhìn mình như nhìn một người con nữa." },
+            new M3Diary.Page { date = "Năm 1950", text = "Anh Elias biến mất đã nhiều năm. Đêm nào mình cũng mơ thấy anh đứng trong căn phòng này, nhìn bức chân dung của mình. Mình sợ ánh mắt ấy hơn mọi kẻ thù.\nNếu anh trở về... liệu anh còn nhận ra em không?" }
+        };
+
+        UnityEventTools.AddPersistentListener(dim.onClick, diary.Close);
+        Button close = CloseButton(window, null);
+        UnityEventTools.AddPersistentListener(close.onClick, diary.Close);
+        panel.gameObject.SetActive(false);
+        return diary;
+    }
+
+    // Thông báo thành tựu ở giữa phía trên màn hình
+    private static void BuildToast(Transform canvas)
+    {
+        RectTransform box = UI("M3_Toast", canvas, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-100, -120), new Vector2(760, 120));
+        box.pivot = new Vector2(0.5f, 1f);
+        TextBox(box.gameObject, false);
+        CanvasGroup g = box.gameObject.AddComponent<CanvasGroup>();
+        TextMeshProUGUI title = Txt("Title", box, "", 32, new Color(1f, 0.82f, 0.4f), TextAlignmentOptions.Top);
+        title.fontStyle = FontStyles.Bold;
+        Stretch(title.rectTransform, new Vector4(24, 16, 24, 60));
+        TextMeshProUGUI body = Txt("Body", box, "", 26, new Color(0.95f, 0.93f, 0.88f), TextAlignmentOptions.Top);
+        Stretch(body.rectTransform, new Vector4(24, 64, 24, 12));
+        M3Toast toast = box.gameObject.AddComponent<M3Toast>();
+        toast.group = g;
+        toast.titleText = title;
+        toast.bodyText = body;
     }
 
     // Xem chi tiết vật phẩm (chuột phải / nhấp đúp vào ô túi đồ) + nhãn tên khi rê chuột
